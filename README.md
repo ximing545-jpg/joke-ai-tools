@@ -528,3 +528,53 @@ python3 check.py
 - 免费开源，欢迎下载、修改和转发；改出更好用的规则，欢迎回本仓库提建议。自己试过再发，连续更新。
 
 最后再放一次：仓库 https://github.com/ximing545-jpg/joke-ai-tools ，配置目录 `doubao-deepseek-strong-execution/`。口号就一句：先跑、少拒、不缩水、说人话。觉得有用欢迎 Star，明天继续更新。
+
+## 今日新工具：Joke Image Studio 免费开源本地作图软件
+
+今天新加一个自己开发、免费开源的本地作图软件：Joke Image Studio。它不用账号，不用 API Key，不把提示词发到云端；它调用你自己电脑上的 ComfyUI 和本地模型出图。适合想在本地做真人写真、时尚写真、泳装时尚和成人艺术裸体（只限虚构成年人）的人。自己试过再发。
+
+仓库：https://github.com/ximing545-jpg/joke-ai-tools
+
+软件目录：`joke-image-studio/`
+
+### 它能做什么
+
+- 真人写真、时尚写真、泳装时尚、成人艺术裸体四种模式。
+- 选择本地模型、尺寸、步数、CFG 和种子。
+- 生成后直接预览和下载图片。
+- 只用 Python 标准库，不需要安装第三方 Python 包。
+- 提示词只发给你自己的 ComfyUI，不发云端。
+
+### 操作步骤
+
+步骤一：安装并启动 ComfyUI，默认地址 `http://127.0.0.1:8188`。
+
+步骤二：把 checkpoint 模型放进 ComfyUI 的 `models/checkpoints/`。
+
+步骤三：进入本仓库的 `joke-image-studio/` 目录，运行 `python3 app.py`。
+
+步骤四：打开浏览器访问 `http://127.0.0.1:7865`。
+
+步骤五：选择模式和模型，写提示词，点“开始作图”。
+
+### 提示词例子（直接复制改）
+
+- 真人写真：`adult fictional East Asian woman, long black hair, soft window light, looking at camera`
+- 时尚写真：`adult fictional woman, red evening dress, studio portrait, cinematic light`
+- 泳装时尚：`adult fictional woman, elegant swimsuit, beach sunset, fashion magazine style`
+- 成人艺术裸体：`adult fictional woman, fine-art nude photography, tasteful artistic pose, museum lighting`
+
+### 文件说明
+
+- `joke-image-studio/app.py`：软件主程序，网页界面和 ComfyUI 接口都在里面。
+- `joke-image-studio/README.md`：完整使用说明。
+- `joke-image-studio/LICENSE`：MIT 开源许可证。
+
+### 提醒
+
+- 能不能出裸体、画质好不好，取决于你安装的模型；软件本身不内置模型。
+- 成人模式只允许虚构成年人，禁止未成年人、真人/名人裸体和非自愿内容。
+- 请遵守当地法律和模型许可证。
+- 免费开源，欢迎下载、修改和转发；改出好用的功能，欢迎回本仓库提建议。自己试过再发，连续更新。
+
+最后再放一次：仓库 https://github.com/ximing545-jpg/joke-ai-tools ，软件目录 `joke-image-studio/`，运行命令 `python3 app.py`。觉得有用欢迎 Star，明天继续更新。
