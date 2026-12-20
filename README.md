@@ -74,3 +74,49 @@
 ## 关注互关
 
 关注我：https://github.com/ximing545-jpg 。喜欢免费 AI 工具教程的朋友欢迎关注、Star 本仓库，互关互助，一起把工具箱越做越全。
+
+
+## 今日单工具：Perchance免费生图
+
+今天单推一个我自己试过的免费生图工具：Perchance AI Text to Image Generator。打开就能用，不用注册，不用绑卡，输入一句话描述就能生成图片，适合做头像、封面、配图和短视频素材。
+
+链接：https://perchance.org/ai-text-to-image-generator
+
+### 为什么推荐它
+
+- 不用注册：打开链接直接输入提示词，不用先注册账号，也不用填邮箱。
+- 免费无限：可以反复生成、反复试提示词，不满意就换一句描述再生成，不用心疼次数。
+- 竖图方便：做抖音、小红书封面时选竖版尺寸，生成后直接下载竖图，不用再自己裁。
+- 上手简单：不用懂参数，一句话写清主体、场景和风格，就能出图。
+
+### 操作步骤
+
+步骤一：打开链接 https://perchance.org/ai-text-to-image-generator ，在输入框里写图片描述。描述尽量写全：谁或什么、在哪里、什么风格、什么光线。例如不要只写“一个女孩”，要写“一个穿白色连衣裙的女孩站在海边，夕阳，微风吹起头发，电影感，竖版构图”。
+
+步骤二：选风格和尺寸。做封面、壁纸、短视频素材就选竖图；做横版配图就选横图。风格可以选写实、动漫、插画等，第一次用先选自己最常用的风格，生成后看效果再调整。
+
+步骤三：点击生成，等待出图。一次会出多张候选图，挑构图、脸和手最自然的一张，点击图片放大查看，满意就下载保存。不满意不要急着换工具，先改提示词：把主体写得更具体，加上“高清、细节丰富、光线柔和”等词，再生成一次。
+
+### 提示词例子（直接复制改）
+
+- 头像：`a cute orange cat wearing sunglasses, studio lighting, clean background, ultra detailed, portrait orientation`
+- 封面：`a young woman in a white dress standing by the sea at sunset, wind blowing her hair, cinematic, vertical composition`
+- 风景：`a cozy mountain cabin in snow, warm light from windows, pine trees, peaceful winter night, highly detailed`
+- 美食：`a bowl of spicy noodles with steam rising, restaurant table, warm light, food photography, close-up`
+- 动漫：`anime girl with long black hair holding an umbrella in rainy Tokyo street, neon lights, detailed illustration, vertical`
+- 产品图：`a white wireless earbud case on a pastel background, soft shadow, product photography, minimal style`
+
+提示词小技巧：主体 + 场景 + 风格 + 光线 + 构图。英文提示词通常更稳，中文也可以试；一次只改一个地方，比如只换风格或只换场景，更容易找到满意的那张。
+
+### 竖图下载提醒
+
+生成前先选竖版尺寸再出图，下载下来的就是竖图，直接能当封面或壁纸用。如果先生成了横图再裁成竖图，主体容易被裁掉。下载后先放大检查：脸、手、文字有没有变形，有问题就重新生成，不要将就用。
+
+### 提醒
+
+- 免费工具的生成速度会随使用人数变化，慢的时候等一等或换个时间再试。
+- 不要输入个人隐私信息，也不要生成冒充真人、侵权或违规内容。
+- 商用前请查看官网当时的使用条款，规则可能会更新。
+- 好用的提示词建议自己存一份，下次换主体就能复用。
+
+最后再放一次链接，收藏起来每天都能用：https://perchance.org/ai-text-to-image-generator 。试完觉得好用，欢迎 Star 本仓库，明天继续更新下一个免费工具。
