@@ -316,3 +316,84 @@
 7. 复盘：记录数据，每条只改一个变量，评论问题变下条选题。
 
 最后把链接再放一次，方便收藏：抖音 https://www.douyin.com ，快手 https://www.kuaishou.com ，剪映 https://www.capcut.com ，免费AI工具箱仓库 https://github.com/ximing545-jpg/joke-ai-tools 。方法免费开源，欢迎 Star 和转发给正在做视频的朋友；自己试过再发，连续更新，慢慢把账号做起来。
+
+
+## 今日新工具：代码做电影感产品片
+
+今天新加一个适合做产品发布片、功能演示片的开源工具：Cinetic。它不是普通剪辑软件，而是一个给编程智能体（coding agent）用的动效设计技能：你给智能体一份简报（brief），它用代码做出电影感的产品发布片和动态设计，成品和源代码都能改。产品上线、功能更新、工具介绍、教程开场，都可以用它做一条有质感的短片。
+
+工具链接（仓库）：https://github.com/Leonxlnx/cinetic
+
+### 它适合做什么
+
+- 产品发布片：新产品、新功能上线时，做一条十几秒到一分钟的介绍片。
+- 功能演示：把一个操作过程做成有节奏、有转场的动态演示，而不是干巴巴录屏。
+- 概念讲解：把抽象概念做成动画，例如月相、流程、数据变化。
+- 品牌动效：标题字动画、Logo 出场、封面动态版。
+- 短视频素材：给抖音、快手视频做电影感开场或产品特写段落。
+
+### 准备工作
+
+1. 先准备一个编程智能体环境，例如 Codex 或 Claude Code（仓库提供了对应插件安装方式）。
+2. 电脑上准备好终端，能运行 npx 命令。
+3. 如果要在本地渲染，仓库说明本地工具使用 Python 3.10+ 和 FFmpeg，先装好这两个。
+4. 准备好你的产品资料：产品名、一句话卖点、要展示的功能、品牌颜色、Logo 或截图。资料越具体，成片越像你的产品，而不是模板。
+
+### 操作步骤
+
+步骤一：打开工具仓库 https://github.com/Leonxlnx/cinetic ，先看 README 里的示例片和安装说明，确认它就是你要的效果。仓库里有示例、文档和字段指南（field guide），第一次用建议先看示例再动手。
+
+步骤二：安装 Studio。仓库给出的独立技能安装命令是，在终端运行：
+
+```bash
+npx skills add Leonxlnx/cinetic --skill cinetic-studio
+```
+
+也可以把仓库里的 `skills/cinetic-studio` 文件夹复制到你的智能体技能目录。注意只选一种安装方式，文件夹名和内容保持完整，不要改名或删文件。
+
+如果你用的是插件方式，仓库说明如下，二选一即可：
+
+Codex CLI（在终端运行）：
+
+```bash
+codex plugin marketplace add Leonxlnx/cinetic
+codex plugin add cinetic@cinetic
+```
+
+Claude Code（在 Claude Code 里逐条运行）：
+
+```text
+/plugin marketplace add Leonxlnx/cinetic
+/plugin install cinetic@cinetic
+```
+
+步骤三：写简报（brief），让智能体开工。简报要写清四件事：做什么产品、给谁看、多长、什么风格。仓库给的提问方式类似：`Use $cinetic-studio to make a 20-second feature film for our translator.` 换成你的产品就是：用 Cinetic Studio 为我们的产品做一条20秒功能片，先展示痛点，再展示核心功能，最后出现产品名和一句话卖点，风格简洁电影感。
+
+简报例子（复制改）：
+
+- `Use $cinetic-studio to make a 20-second launch film for our free AI image tool. Show a blank cover becoming a vertical poster, end with the product name and one-line slogan.`
+- `Use $cinetic-studio to explain how our voice tool turns text into speech in 15 seconds, with big readable captions.`
+- `用 Cinetic Studio 做一条15秒产品片：开头3秒钩子，中间演示核心功能，结尾大字标题和行动号召，竖版构图。`
+
+步骤四：看分镜和节奏，先改文案再渲染。好的产品片先有 timed script（带时间的脚本排练）：哪一秒出现什么字、什么画面先动、转场在哪里保留元素。先确认文案和节奏，再出成片，能少返工。改的时候一次只改一个地方：先改文案，再改配色，再改节奏。
+
+步骤五：本地渲染和检查。仓库说明本地工具依赖 Python 3.10+ 和 FFmpeg，依赖安装命令是：
+
+```bash
+python -m pip install numpy scipy skia-python uharfbuzz opencv-python-headless
+```
+
+渲染后完整看一遍：文字有没有错别字、字幕够不够大、转场会不会跳、音乐和画面节拍对不对、结尾产品名停留够不够久。导出检查通过后再发布。
+
+步骤六：发布和复用。横版适合产品页和发布帖，竖版适合抖音、快手。把这次的简报、配色和脚本存下来，下次做新功能片直接换文案复用，系列感就出来了。
+
+### 提醒
+
+- 这是代码加智能体的工作流，不是点一下就出片的傻瓜工具；没有编程智能体环境的新手，先从仓库示例和文档看起。
+- 安装命令和插件方式以仓库 README 当时说明为准，项目更新快，动手前先看最新版：https://github.com/Leonxlnx/cinetic 。
+- 仓库为 MIT 许可证，但 Studio 声音目录链接的录音有各自条款，商用前逐个确认音乐和音效授权。
+- 产品片里的功效、数据和承诺要真实，自己试过再发，不要用动效包装不存在的功能。
+- 第一次先做15到20秒短片练手，跑通安装、简报、渲染全流程，再做一分钟长片。
+- 渲染慢或报错时，先检查 Python 版本、FFmpeg 是否装好、依赖是否装全，再看仓库文档和 Issues。
+
+最后再放一次工具链接，收藏起来慢慢试：https://github.com/Leonxlnx/cinetic 。和本仓库的生图、配音、开源视频工具搭配：先用聊天工具写简报，用生图工具做视觉参考，再用 Cinetic 做电影感产品片。觉得有用欢迎 Star 本仓库，明天继续更新。
