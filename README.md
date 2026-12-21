@@ -4,6 +4,21 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/ximing545-jpg/joke-ai-tools?style=social)](https://github.com/ximing545-jpg/joke-ai-tools/stargazers) [![Last commit](https://img.shields.io/github/last-commit/ximing545-jpg/joke-ai-tools)](https://github.com/ximing545-jpg/joke-ai-tools/commits/main) [![License](https://img.shields.io/github/license/ximing545-jpg/joke-ai-tools)](https://github.com/ximing545-jpg/joke-ai-tools)
 
+## 我做的免费工具（先看这里）
+
+下面都是我自己做、自己试过的，全部免费开源，点文件夹就能用。觉得有用点个 Star，下次直接从收藏里打开。
+
+| 工具 | 能干啥 | 怎么用 |
+| --- | --- | --- |
+| [YouTube 视频免费提取](youtube-extractor/) | 粘贴链接提取视频 mp4、音频 mp3、字幕 srt，本地运行 | `pip3 install yt-dlp` 后 `python3 app.py`，浏览器打开 127.0.0.1:7870 |
+| [免费视频额度管家](free-video-quota-manager/) | 14 家免费 AI 视频站的额度、时长、水印一次看清，每天用掉几次自己记 | 下载里面的 `index.html`，双击浏览器打开 |
+| [Joke Image Studio](joke-image-studio/) | 本地作图软件，连自己的 ComfyUI 出图，不用账号不用 API Key | 按文件夹里的说明启动，浏览器打开 |
+| [成人艺术摄影提示词生成器](nude-prompt-generator/) | 中文选人物、姿势、场景、光线，生成可直接复制的英文提示词 | 下载里面的 `index.html`，双击浏览器打开 |
+| [豆包 / DeepSeek 强执行配置包](doubao-deepseek-strong-execution/) | 让 AI 先真跑、少拒绝、不悄悄缩水，卡住说人话 | 复制系统提示词，或跑里面的 Python 例子 |
+| [Joke 发前体检](check.py) | 发视频前查重复指纹、钩子、标签、封面字 | 按下面章节说明运行 `check.py` |
+
+X 上每天发一个工具的实测：[@JokeAIPromaf](https://x.com/JokeAIPromaf)
+
 ## 目录
 
 - [快速开始](#快速开始)
@@ -655,3 +670,39 @@ python3 check.py
 - 免费开源，欢迎下载、修改和转发。
 
 最后再放一次：仓库 https://github.com/ximing545-jpg/joke-ai-tools ，文件 `free-video-quota-manager/index.html`，双击就能用。觉得有用欢迎 Star。
+
+---
+
+## 今日新工具：YouTube 视频免费提取
+
+粘贴 YouTube 公开视频链接，提取视频、音频、字幕，全部在自己电脑上跑。免费开源，自己试过再发：解析、480p 视频、MP3、英文字幕都实测成功。
+
+### 能做什么
+
+- 视频 mp4：最高画质 / 720p / 480p
+- 音频 m4a / mp3
+- 字幕 srt：中文/英文，含自动生成字幕
+- 先解析标题、频道、时长、封面，确认没错再提取
+- 不用注册、不用付费、不上传链接到第三方网站
+
+### 操作步骤
+
+1. 打开仓库 https://github.com/ximing545-jpg/joke-ai-tools ，下载 `youtube-extractor/` 文件夹
+2. 装下载引擎：`pip3 install yt-dlp`（mp3 和高清合并再装 ffmpeg）
+3. 启动：`python3 app.py`
+4. 浏览器打开 http://127.0.0.1:7870 （这是你自己电脑上的地址）
+5. 粘贴 YouTube 链接，先点「先解析」，再选视频/音频/字幕点「开始提取」
+6. 文件存在 `downloads/` 文件夹，页面上也能点下载
+
+### 文件说明
+
+- `youtube-extractor/app.py`：全部程序，单文件
+- `youtube-extractor/README.md`：Mac/Windows 详细小白步骤和常见问题
+
+### 提醒
+
+- 只提取公开视频，不绕过会员、付费、DRM 或地区限制；私密/会员视频会失败。
+- 下载内容请自己收藏学习，尊重版权，不要商用或二次发布侵权内容。
+- 免费开源，欢迎下载、修改和转发。
+
+最后再放一次：仓库 https://github.com/ximing545-jpg/joke-ai-tools ，文件夹 `youtube-extractor/`，运行 `python3 app.py`。觉得有用欢迎 Star。
