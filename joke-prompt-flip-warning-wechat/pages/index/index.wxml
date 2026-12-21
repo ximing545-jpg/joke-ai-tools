@@ -1,0 +1,26 @@
+<view class="wrap">
+  <view class="title">🚨 提示词翻车预警</view>
+  <view class="sub">出图前先体检：脸会不会丑、AI味重不重、两个人位置会不会乱、负面词会不会把不要的东西召唤出来。免费给群众用。</view>
+  <view class="label">正向提示词</view>
+  <textarea class="input" placeholder="cinematic film still, real woman..." value="{{prompt}}" bindinput="onPrompt" auto-height />
+  <view class="label">负面提示词（没有就空着）</view>
+  <textarea class="input small" placeholder="AI look, cartoon, deformed hands..." value="{{negative}}" bindinput="onNegative" auto-height />
+  <button class="main" bindtap="check">开始体检</button>
+  <view class="btns">
+    <button class="ghost" bindtap="demo">翻车例子</button>
+    <button class="ghost" bindtap="demoGood">高分例子</button>
+  </view>
+  <view class="card" wx:if="{{result}}">
+    <view class="score">{{result.total}} 分</view>
+    <view class="verdict">{{verdict}}</view>
+    <view wx:for="{{bars}}" wx:key="name">
+      <view class="row"><text>{{item.name}}</text><text>{{item.value}}</text></view>
+      <view class="bar"><view class="fill" style="width:{{item.value}}%"></view></view>
+    </view>
+    <view class="warn" wx:for="{{result.warnings}}" wx:key="*this">{{item}}</view>
+    <view class="ok" wx:for="{{result.oks}}" wx:key="*this">{{item}}</view>
+    <view class="label">一键修好的版本</view>
+    <view class="fixed">{{fixed}}</view>
+    <button class="main" bindtap="copyFixed">复制修好的提示词</button>
+  </view>
+</view>

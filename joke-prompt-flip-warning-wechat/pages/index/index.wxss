@@ -1,0 +1,20 @@
+.wrap { padding: 36rpx; }
+.title { font-size: 52rpx; font-weight: 800; }
+.sub { color: #a7a7b3; margin: 16rpx 0 8rpx; line-height: 1.6; font-size: 28rpx; }
+.label { font-weight: 600; margin: 32rpx 0 14rpx; font-size: 30rpx; }
+.input { width: 100%; min-height: 200rpx; background: #1a1a21; border: 1rpx solid #33333d; border-radius: 24rpx; padding: 24rpx; font-size: 30rpx; line-height: 1.6; }
+.input.small { min-height: 120rpx; }
+button { border-radius: 24rpx; font-weight: 700; margin-top: 28rpx; }
+.main { background: #ff4d6d; color: #fff; }
+.btns { display: flex; gap: 20rpx; }
+.btns button { flex: 1; }
+.ghost { background: #26262f; color: #f2f2f5; }
+.card { background: #1a1a21; border: 1rpx solid #33333d; border-radius: 28rpx; padding: 32rpx; margin-top: 32rpx; }
+.score { font-size: 84rpx; font-weight: 800; }
+.verdict { color: #a7a7b3; margin-bottom: 28rpx; }
+.row { display: flex; justify-content: space-between; font-size: 26rpx; color: #c9c9d4; }
+.bar { height: 18rpx; background: #2c2c36; border-radius: 99rpx; overflow: hidden; margin: 10rpx 0 26rpx; }
+.fill { height: 100%; background: linear-gradient(90deg,#ff4d6d,#ffb84d,#3ddc84); }
+.warn { background: #2a1d22; border-left: 8rpx solid #ff4d6d; padding: 18rpx 20rpx; border-radius: 14rpx; margin: 18rpx 0; line-height: 1.6; font-size: 28rpx; }
+.ok { background: #1d2a22; border-left: 8rpx solid #3ddc84; padding: 18rpx 20rpx; border-radius: 14rpx; margin: 18rpx 0; line-height: 1.6; font-size: 28rpx; }
+.fixed { background: #101014; border-radius: 20rpx; padding: 24rpx; line-height: 1.7; font-size: 26rpx; word-break: break-all; }
