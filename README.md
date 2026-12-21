@@ -45,6 +45,7 @@ X 上每天发一个工具的实测：[@JokeAIPromaf](https://x.com/JokeAIPromaf
 | Perchance AI Text to Image Generator | https://perchance.org/ai-text-to-image-generator | 以官网为准 | 输入描述即可生成图片。 |
 | Craiyon | https://www.craiyon.com | 以官网为准 | 输入描述生成多张候选图。 |
 | Raphael | https://raphael.app | 以官网为准 | 输入描述快速出图。 |
+| [ReMynd](https://remyndai.com) | macOS 桌面应用，为你和你的 AI Agent 提供本地照相记忆。捕获当前窗口并在 Mac 本地进行语音转录，默认保存在你的电脑上。 | - | - |
 
 ## 视频工具
 
