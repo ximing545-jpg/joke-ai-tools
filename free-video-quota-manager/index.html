@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>免费视频额度管家</title><style>body{font-family:system-ui;background:#111;color:#eee;margin:0;padding:16px}h1{color:#ffd60a}.card{background:#1c1c1e;border-radius:14px;padding:14px;margin:10px 0}a{color:#ffd60a}button{background:#ffd60a;border:0;border-radius:10px;padding:10px 14px;font-weight:700}textarea{width:100%;min-height:90px;border-radius:10px;padding:10px;box-sizing:border-box}.small{color:#aaa;font-size:13px}</style></head><body>
+<h1>免费视频额度管家</h1><p>14 家免费 AI 视频站放一起：免注册、无水印的优先。写一次提示词，一键复制跳转生成，回来点 +1 记账，零点自动清零。额度以站点当天为准。</p>
+<textarea id="p" placeholder="在这里写视频提示词（英文短句效果最好）">a cute robot gives a scarf to a snowman, snow falling, warm light, vertical video</textarea>
+<p><button onclick="navigator.clipboard.writeText(document.getElementById('p').value);alert('已复制，去下面选一家生成')">复制提示词</button></p>
+<div id="list"></div>
+<h2>小白步骤</h2><ol><li>在上面框里写提示词，越短越清楚越好，一条只写一个动作。</li><li>点「复制提示词」。</li><li>下面选一家免费站，点链接打开。</li><li>在站点上传图片（图生视频）或直接粘贴提示词（文生视频）。</li><li>选竖屏 9:16，点 Generate 生成，等排队。</li><li>生成完点 Download 下载 MP4。</li><li>回来点这家的「生成了 +1」，管家帮你算今天还剩几条。</li><li>一家额度用完就换下一家，十几家轮着用，一天能出很多条。</li><li>多条 5 秒视频用剪映/CapCut 拼成一集，加字幕配音。</li></ol>
+<p class="small">提醒：免费站都有内容审核，普通剧情没问题；额度、水印、时长以站点当天页面为准。</p>
+<script>
+const S=[["Hunyuan Video","https://hunyuan-video.org/","免费免注册无水印 · 3-5秒720p",99],["Raphael","https://raphael.app","每天10条 · 带声音",10],["Pixelbin","https://pixelbin.io","访客每天3条 · 5秒720p无水印",3],["Flyne","https://flyne.ai/free-ai-video-generator/","5秒480p · 免注册无水印不限量排队",99],["OpenCreati","https://opencreati.com/free-image-to-video/","480p5秒 · 免注册无水印排队验证",99],["Upsampler","https://upsampler.com/free-video-generator-no-signup","LTX/Wan · 2-5秒免注册无水印",5],["FreeImageToVideo","https://freeimagetovideo.ai","480p4秒 · 带声音无水印",99],["ClipAist","https://clipaist.com","5/10秒 · 免登录",99],["Hedra","https://hedra.pro","免登录HD · 有广告",99],["AI-Flow","https://ai-flow.video","3/5秒 · 免登录",99],["MindForge","https://mindforgeai.app/zh/free-image-to-video-no-signup","图生视频5秒 · 免注册",99],["Nano Banana","https://www.nanobananavideo.io/zh-CN/free-ai-video-generator-no-signup","每日免费额度 · 720p",99],["Vider","https://vider.ai","不限量 · 带水印",99],["FreeGen","https://freegen.video/zh","每天1条 · 有审核",1]];
+const today=new Date().toDateString();let used=JSON.parse(localStorage.getItem('quota')||'{}');if(used.day!==today)used={day:today};
+function save(){localStorage.setItem('quota',JSON.stringify(used));render()}
+function render(){document.getElementById('list').innerHTML=S.map((s,i)=>{const u=used[i]||0;return `<div class="card"><b>${s[0]}</b> <span class="small">${s[2]}</span><br>今日已用 ${u} / ${s[3]>=99?'不限':s[3]}，还剩 ${s[3]>=99?'很多':Math.max(0,s[3]-u)} 条<br><a href="${s[1]}" target="_blank">打开生成 →</a> <button onclick="used[${i}]=(used[${i}]||0)+1;save()">生成了 +1</button></div>`}).join('')}
+render();
+</script></body></html>
