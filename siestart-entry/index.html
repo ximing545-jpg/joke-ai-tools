@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siestart出图入口</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #101014; color: #f2f2f5; padding: 20px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 6px; }
+  .sub { color: #a7a7b3; margin-bottom: 18px; line-height: 1.7; }
+  textarea { width: 100%; min-height: 150px; background: #1a1a21; border: 1px solid #33333d; border-radius: 16px; padding: 16px; color: #f2f2f5; font-size: 15px; line-height: 1.6; }
+  .row { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  button, a.btn { flex: 1; min-width: 140px; padding: 15px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; }
+  .main { background: #ff4d6d; color: #fff; }
+  .ghost { background: #26262f; color: #f2f2f5; }
+  .preset { background: #1d2a22; color: #3ddc84; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎨 Siestart出图入口</h1>
+  <p class="sub">2026-12-21实测：真免费，不用注册、不用登录、不用绑卡，无水印，约1分钟出图，896×1152，选 Realistic 档（CyberRealistic Z-Image），只需勾一下人机验证。</p>
+  <textarea id="prompt">cinematic 35mm film still, film grain, breathtakingly beautiful Korean idol woman, tiny V-shaped face, huge sparkling doe eyes, emerald velvet dress, rainy neon alley at night, transparent umbrella, wet skin, real skin texture, looking at camera</textarea>
+  <div class="row">
+    <button class="main" onclick="copyPrompt(this)">复制提示词</button>
+    <a class="btn main" href="https://siestart.com/" target="_blank" rel="noopener">打开 Siestart 出图</a>
+  </div>
+  <div class="row">
+    <button class="preset" onclick="setPrompt('cinematic')">电影感雨夜</button>
+    <button class="preset" onclick="setPrompt('flash')">真人闪光</button>
+    <button class="ghost" onclick="document.getElementById('prompt').value=''">一键清空</button>
+  </div>
+</div>
+<script>
+const PRESETS = {
+  cinematic: "cinematic 35mm film still, film grain, breathtakingly beautiful Korean idol woman, tiny V-shaped face, huge sparkling doe eyes, emerald velvet dress, rainy neon alley at night, transparent umbrella, wet skin, real skin texture, looking at camera",
+  flash: "raw iPhone flash photo, beautiful Asian woman, big doe eyes, long black hair, red dress, messy bedroom, white bed, harsh flash, real skin, flyaway hair, looking at camera"
+};
+function setPrompt(k){ document.getElementById("prompt").value = PRESETS[k]; }
+async function copyPrompt(btn){
+  await navigator.clipboard.writeText(document.getElementById("prompt").value);
+  btn.textContent = "复制成功 ✅";
+  setTimeout(() => btn.textContent = "复制提示词", 1500);
+}
+</script>
+</body>
+</html>
