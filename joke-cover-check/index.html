@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke 封面大字体检</title><style>body{font-family:system-ui;max-width:720px;margin:24px auto;padding:16px}textarea{width:100%;height:90px}button{padding:10px 18px}</style></head>
+<body><h1>Joke 封面大字体检</h1><p>粘贴封面两行字，查字数、行数和能不能一眼看懂。本地运行，不上传。</p>
+<textarea id="t" placeholder="免费生图&#10;不用注册"></textarea><br><button onclick="check()">开始体检</button><pre id="o"></pre>
+<script>
+function scoreCover(text){const lines=text.trim().split(/\n+/).filter(Boolean);let s=100;const tips=[];
+if(!lines.length){return{score:0,tips:["先写封面字"]}}
+if(lines.length>2){s-=30;tips.push("超过2行，删到2行以内")}
+lines.forEach((l,i)=>{const n=[...l.replace(/\s/g,"")].length;if(n>8){s-=20;tips.push("第"+(i+1)+"行"+n+"字，太长，压到8字内")}if(n<2){s-=10;tips.push("第"+(i+1)+"行太短，没信息量")}});
+if(!/[0-9一二三四五六七八九十]/.test(text)&&!/免费|不用|新手|秒|步/.test(text)){s-=10;tips.push("加数字或好处词：免费/不用注册/3步")}
+if(s>=90)tips.push("可以发：缩小到列表大小再看一眼，字清楚就行");
+return{score:Math.max(0,s),tips}}
+function check(){const r=scoreCover(document.getElementById('t').value);document.getElementById('o').textContent="分数："+r.score+"\n"+r.tips.join("\n")}
+if(typeof module!=="undefined")module.exports={scoreCover};
+</script></body></html>
