@@ -14,6 +14,25 @@
 - [每天更新](#每天更新)
 - [关注互关](#关注互关)
 
+## Siestart 真人电影感出图（2026-12-21 实测）
+
+免费 AI 出图网站 Siestart，自己试过再发：不用注册、不用登录、不用绑卡、没水印，约1分钟出图 896×1152。
+
+![Siestart实测图](images/siestart-cinematic-20261221.jpg)
+
+**怎么用：**
+1. 打开 https://siestart.com/
+2. 模型选 Realistic（CyberRealistic Z-Image），格式选竖版 Portrait
+3. 粘贴下面的提示词，勾一下「我不是机器人」
+4. 点 Generate，等约1分钟，下载图片
+
+**这张图的提示词（真人+电影级别）：**
+```
+cinematic 35mm film still, film grain, breathtakingly beautiful Korean idol woman, tiny V-shaped face, huge sparkling doe eyes, long curled eyelashes, flawless idol makeup, glossy cherry lips, long black wavy hair, wearing an emerald green velvet slip dress with deep V neckline and thigh-high slit, standing in a rainy neon-lit Tokyo alley at night, holding a transparent umbrella, wet skin with rain droplets, neon reflections, real skin texture, looking at camera, sensual and elegant, photorealistic, unedited
+```
+
+**小提醒：** 脸不够漂亮就把 beautiful 和 big eyes 写得更狠一点；提示词别太长，太长反而更像 AI。
+
 ## 快速开始
 
 1. 先看目录，按需求选分类：生图、视频、配音或开源视频工具。
