@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke フレーム動画メーカー</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f1115;color:#f5f5f5;margin:0;padding:24px}
+.wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr 380px;gap:24px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+textarea{width:100%;height:220px;background:#1a1d24;color:#fff;border:1px solid #333;border-radius:12px;padding:12px;box-sizing:border-box;line-height:1.6}
+button,select{padding:10px 16px;border:0;border-radius:999px;margin:6px 6px 6px 0;cursor:pointer;font-weight:700}
+.primary{background:#ffd166}.rec{background:#ff5d5d;color:#fff}
+canvas{width:100%;max-height:78vh;object-fit:contain;background:#000;border-radius:18px}
+.small{color:#aaa;line-height:1.7}code{background:#222;padding:2px 6px;border-radius:6px}
+</style></head><body><div class="wrap"><main>
+<h1>🎬 Joke フレーム動画メーカー</h1>
+<p class="small">考え方：動画を「時刻 t から決まる画面の連続」として書く。各シーンは秒数・見出し・説明・色だけ。再生も録画も同じ描画関数 <code>draw(t)</code> を使うので、プレビューと書き出しが一致します。外部ライブラリなし、1ファイル完結のオリジナル実装です。</p>
+<label>シーン（1行＝1シーン： 秒数 | 見出し | 説明 | 色）</label>
+<textarea id="scenes">3 | コードで動画を作る | 編集ソフトなし。ブラウザだけで完結 | #6c5ce7
+3 | シーンはテキスト | 秒数・見出し・説明・色を書くだけ | #00b894
+3 | 時刻から画面を計算 | フェード・移動・拡大を数式で決める | #e17055
+3 | そのまま録画して保存 | WebMでダウンロードできます | #0984e3</textarea>
+<div>
+<select id="size"><option value="720x1280">縦 9:16</option><option value="1280x720">横 16:9</option><option value="1080x1080">正方形 1:1</option></select>
+<button class="primary" id="play">▶ プレビュー再生</button>
+<button class="rec" id="record">● 録画してWebM保存</button>
+</div><p class="small" id="status">準備OK</p>
+<p class="small">使い方：文章を書き換える → プレビュー → 録画。色は #RRGGBB 形式。録画中はタブを切り替えないでください。</p>
+</main><aside><canvas id="cv" width="720" height="1280"></canvas></aside></div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+function parse(){return $('scenes').value.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());return{sec:Math.max(0.5,parseFloat(p[0])||3),title:p[1]||'',sub:p[2]||'',color:p[3]||'#6c5ce7'};});}
+function total(list){return list.reduce((a,s)=>a+s.sec,0);}
+const ease=x=>1-Math.pow(1-x,3);
+function wrap(text,maxW){const out=[];let line='';for(const ch of text){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;}else line+=ch;}if(line)out.push(line);return out;}
+function draw(t){
+ const list=parse();let acc=0,scene=list[list.length-1],local=scene.sec;
+ for(const s of list){if(t<acc+s.sec){scene=s;local=t-acc;break;}acc+=s.sec;}
+ const W=cv.width,H=cv.height,p=Math.min(1,local/scene.sec),a=ease(Math.min(1,local/0.6));
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,scene.color);g.addColorStop(1,'#101018');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.globalAlpha=0.14;ctx.fillStyle='#fff';
+  ctx.arc(W*(0.15+0.18*i)+Math.sin(t*0.7+i)*30,H*(0.18+0.15*i)+Math.cos(t*0.5+i)*24,60+26*i,0,7);ctx.fill();}
+ ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.textAlign='center';
+ const scale=0.92+0.08*a,base=Math.min(W,H);
+ ctx.save();ctx.translate(W/2,H*0.42+(1-a)*50);ctx.scale(scale,scale);
+ ctx.font='800 '+Math.round(base*0.085)+'px system-ui,sans-serif';
+ wrap(scene.title,W*0.82).forEach((l,i)=>ctx.fillText(l,0,i*base*0.11));ctx.restore();
+ ctx.globalAlpha=a;ctx.font='500 '+Math.round(base*0.042)+'px system-ui,sans-serif';
+ wrap(scene.sub,W*0.8).forEach((l,i)=>ctx.fillText(l,W/2,H*0.62+i*base*0.06));
+ ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W*0.1,H*0.92,W*0.8,8);
+ ctx.fillStyle='#ffd166';ctx.fillRect(W*0.1,H*0.92,W*0.8*(t/total(list)),8);
+}
+function applySize(){const p=$('size').value.split('x');cv.width=+p[0];cv.height=+p[1];draw(0.8);}
+$('size').onchange=applySize;$('scenes').oninput=()=>draw(0.8);
+function play(done){const dur=total(parse()),start=performance.now();
+ function frame(now){const t=(now-start)/1000;if(t>=dur){draw(dur-0.01);if(done)done();return;}draw(t);requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);}
+$('play').onclick=()=>{$('status').textContent='再生中…';play(()=>$('status').textContent='再生完了');};
+$('record').onclick=()=>{
+ const stream=cv.captureStream(30);
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ if(!mime){$('status').textContent='このブラウザは録画に未対応です（Chrome推奨）';return;}
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='joke-frame-video.webm';a.click();$('status').textContent='保存しました：joke-frame-video.webm';};
+ $('status').textContent='録画中…タブを切り替えないでください';rec.start();play(()=>setTimeout(()=>rec.stop(),200));};
+applySize();
+</script></body></html>
