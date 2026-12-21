@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke 截图净边</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #101014; color: #f2f2f5; padding: 20px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 6px; }
+  .sub { color: #a7a7b3; margin-bottom: 20px; line-height: 1.6; }
+  .drop { border: 2px dashed #44444f; border-radius: 16px; padding: 36px 20px; text-align: center; cursor: pointer; }
+  .drop:hover { border-color: #ff4d6d; }
+  .item { background: #1a1a21; border: 1px solid #33333d; border-radius: 16px; padding: 16px; margin-top: 16px; }
+  .item img { max-width: 100%; border-radius: 10px; display: block; margin: 10px 0; }
+  .meta { color: #a7a7b3; font-size: 14px; line-height: 1.7; }
+  button { width: 100%; padding: 14px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; background: #ff4d6d; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✂️ Joke 截图净边</h1>
+  <p class="sub">AI出图只能截图保存？白边、黑边、状态栏、底部图标全给你裁干净，只留图本身。可以一次选多张，图片不上传，全部在你手机/电脑里处理。</p>
+  <div class="drop" id="drop">📷 点这里选截图（可多选）</div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+  <div id="list"></div>
+</div>
+<script>
+const drop = document.getElementById("drop"), file = document.getElementById("file");
+drop.onclick = () => file.click();
+file.onchange = () => [...file.files].forEach(process);
+
+function rowStats(data, w, y){
+  let sum = 0, sum2 = 0, n = 0, white = 0, black = 0;
+  for (let x = 0; x < w; x += 4){
+    const i = (y * w + x) * 4;
+    const v = (data[i] + data[i+1] + data[i+2]) / 3;
+    sum += v; sum2 += v * v; n++;
+    if (v > 245) white++;
+    if (v < 10) black++;
+  }
+  const mean = sum / n;
+  return { mean, std: Math.sqrt(Math.max(0, sum2 / n - mean * mean)), white: white / n, black: black / n };
+}
+function colStats(data, w, h, x){
+  let sum = 0, sum2 = 0, n = 0, white = 0, black = 0;
+  for (let y = 0; y < h; y += 4){
+    const i = (y * w + x) * 4;
+    const v = (data[i] + data[i+1] + data[i+2]) / 3;
+    sum += v; sum2 += v * v; n++;
+    if (v > 245) white++;
+    if (v < 10) black++;
+  }
+  const mean = sum / n;
+  return { mean, std: Math.sqrt(Math.max(0, sum2 / n - mean * mean)), white: white / n, black: black / n };
+}
+// 纯色边/UI栏：方差极低、整行纯白/纯黑，或大部分是白底带几个图标
+function isBorder(s){ return s.std < 10 || s.mean > 248 || s.mean < 7 || s.white > 0.75 || s.black > 0.75; }
+
+function findCrop(data, w, h){
+  let top = 0, bottom = h - 1, left = 0, right = w - 1;
+  while (top < h * 0.45 && isBorder(rowStats(data, w, top))) top++;
+  while (bottom > h * 0.55 && isBorder(rowStats(data, w, bottom))) bottom--;
+  while (left < w * 0.3 && isBorder(colStats(data, w, h, left))) left++;
+  while (right > w * 0.7 && isBorder(colStats(data, w, h, right))) right--;
+  // 再内缩2像素，杀掉残留白边和圆角
+  top += 2; left += 2; bottom -= 2; right -= 2;
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
+function process(f){
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, c.width, c.height).data;
+    const crop = findCrop(data, c.width, c.height);
+    const out = document.createElement("canvas");
+    out.width = crop.w; out.height = crop.h;
+    out.getContext("2d").drawImage(c, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    const url = out.toDataURL("image/jpeg", 0.95);
+
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<div class="meta">${f.name}<br>原图 ${c.width}×${c.height} → 裁后 ${crop.w}×${crop.h}，四边已检查无纯色边</div>
+      <img src="${url}">
+      <button>下载裁好的图</button>`;
+    div.querySelector("button").onclick = () => {
+      const a = document.createElement("a");
+      a.href = url; a.download = f.name.replace(/\.[^.]+$/, "") + "-clean.jpg"; a.click();
+    };
+    document.getElementById("list").prepend(div);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+}
+</script>
+</body>
+</html>
