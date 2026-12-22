@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成人约会</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#14101c;color:#f5f0fa}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.card{background:#221a33;border-radius:16px;padding:20px;margin:12px 0}
+button{background:#e5487c;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px;cursor:pointer}
+button.ghost{background:#3a2d55}input,select,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #4a3a6b;background:#1b1429;color:#fff}
+.row{display:flex;gap:10px}.row button{flex:1}.muted{color:#b9a8d9;font-size:13px}
+.msg{padding:8px 12px;border-radius:14px;margin:6px 0;max-width:80%}.me{background:#e5487c;margin-left:auto}.them{background:#3a2d55}
+</style></head><body><div class="wrap">
+<h2>成人约会 <span class="muted">18+</span></h2>
+<div id="auth" class="card">
+  <input id="username" placeholder="用户名"><input id="password" type="password" placeholder="密码（至少8位）">
+  <input id="nickname" placeholder="昵称（注册时填）">
+  <select id="gender"><option value="">性别</option><option>女</option><option>男</option></select>
+  <input id="city" placeholder="城市"><input id="birthdate" type="date">
+  <label class="muted"><input type="checkbox" id="ageConfirmed" style="width:auto"> 我确认已满18岁</label>
+  <div class="row"><button onclick="register()">注册</button><button class="ghost" onclick="login()">登录</button></div>
+  <p class="muted" id="authMsg"></p>
+</div>
+<div id="main" style="display:none">
+  <div class="row"><button onclick="showCards()">看卡片</button><button class="ghost" onclick="showMatches()">匹配</button><button class="ghost" onclick="logout()">退出</button></div>
+  <div id="view"></div>
+</div>
+</div>
+<script>
+let token=localStorage.getItem('token')||'', me=null, currentMatch=null, poll=null;
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+async function register(){try{await api('/api/register',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,nickname:$('nickname').value,gender:$('gender').value,city:$('city').value,birthdate:$('birthdate').value,ageConfirmed:$('ageConfirmed').checked})});$('authMsg').textContent='注册成功，点登录';}catch(e){$('authMsg').textContent=e.message}}
+async function login(){try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=d.token;me=d.user;localStorage.setItem('token',token);enter()}catch(e){$('authMsg').textContent=e.message}}
+function enter(){$('auth').style.display='none';$('main').style.display='block';showCards()}
+function logout(){token='';localStorage.removeItem('token');location.reload()}
+async function showCards(){clearInterval(poll);const{ cards }=await api('/api/cards');
+  $('view').innerHTML=cards.length?cards.map(c=>`<div class="card"><h3>${esc(c.nickname)} · ${c.age}岁</h3><p class="muted">${esc(c.gender)} · ${esc(c.city)}</p><p>${esc(c.bio)}</p>
+  <div class="row"><button class="ghost" onclick="swipe('${c.id}','pass')">跳过</button><button onclick="swipe('${c.id}','like')">喜欢</button></div>
+  <div class="row" style="margin-top:8px"><button class="ghost" onclick="blockUser('${c.id}')">拉黑</button><button class="ghost" onclick="reportUser('${c.id}')">举报</button></div></div>`).join(''):'<div class="card">暂时没有新卡片了</div>'}
+async function swipe(id,action){const d=await api('/api/swipe',{method:'POST',body:JSON.stringify({targetId:id,action})});if(d.matched)alert('匹配成功！去匹配列表聊天');showCards()}
+async function blockUser(id){await api('/api/block',{method:'POST',body:JSON.stringify({targetId:id})});showCards()}
+async function reportUser(id){const reason=prompt('举报原因');if(reason===null)return;await api('/api/report',{method:'POST',body:JSON.stringify({targetId:id,reason})});alert('已举报')}
+async function showMatches(){clearInterval(poll);const{ matches }=await api('/api/matches');
+  $('view').innerHTML=matches.length?matches.map(m=>`<div class="card" onclick="openChat('${m.matchId}','${esc(m.user.nickname)}')"><h3>${esc(m.user.nickname)}</h3><p class="muted">${esc(m.lastMessage||'打个招呼吧')}</p></div>`).join(''):'<div class="card">还没有匹配</div>'}
+async function openChat(matchId,name){currentMatch=matchId;$('view').innerHTML=`<div class="card"><h3>${name}</h3><div id="msgs"></div>
+  <div class="row"><input id="text" placeholder="发消息"><button onclick="sendMsg()">发送</button></div></div>`;loadMsgs();poll=setInterval(loadMsgs,3000)}
+async function loadMsgs(){if(!currentMatch)return;const{ messages }=await api('/api/messages?matchId='+currentMatch);
+  const el=$('msgs');if(el)el.innerHTML=messages.map(m=>`<div class="msg ${m.from===me.id?'me':'them'}">${esc(m.text)}</div>`).join('')}
+async function sendMsg(){const t=$('text').value.trim();if(!t)return;$('text').value='';await api('/api/messages',{method:'POST',body:JSON.stringify({matchId:currentMatch,text:t})});loadMsgs()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(token){api('/api/me').then(d=>{me=d.user;enter()}).catch(()=>{})}
+</script></body></html>

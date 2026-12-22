@@ -1,0 +1,4 @@
+data/db.json
+data/db.json.tmp
+.env
+node_modules/
