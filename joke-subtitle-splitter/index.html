@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke 字幕分割ツール</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:16px;line-height:1.6}
+textarea{width:100%;min-height:150px;box-sizing:border-box;padding:10px}
+input{width:80px;padding:6px}
+button{padding:10px 16px;margin:8px 8px 8px 0;cursor:pointer}
+pre{background:#111;color:#eee;padding:14px;overflow:auto;white-space:pre-wrap}
+label{display:inline-block;margin-right:18px}
+</style>
+</head>
+<body>
+<h1>Joke 字幕分割ツール</h1>
+<p>台本を貼るだけで、短い字幕に割り、時間付きの SRT を作ります。登録不要・無料・ローカル実行で、文章はどこにも送信されません。</p>
+<textarea id="script" placeholder="ここに台本を貼ってください。句読点があると、きれいに割れます。"></textarea>
+<p>
+<label>1行の最大文字数 <input id="maxChars" type="number" value="16" min="6" max="40"></label>
+<label>1秒あたりの文字数 <input id="cps" type="number" value="5" min="2" max="12" step="0.5"></label>
+</p>
+<button id="make">字幕を作る</button>
+<button id="copy">SRTをコピー</button>
+<button id="download">SRTをダウンロード</button>
+<p id="summary"></p>
+<pre id="out"></pre>
+<script>
+function splitScript(text, maxChars) {
+  var clean = String(text || "").replace(/\r/g, "").trim();
+  if (!clean) return [];
+  var sentences = clean.match(/[^。！？!?]+[。！？!?]?/g) || [];
+  var lines = [];
+  sentences.forEach(function (sentence) {
+    var rest = sentence.trim();
+    while (rest.length > maxChars) {
+      var cut = -1;
+      var windowText = rest.slice(0, maxChars + 1);
+      ["、", "，", ",", " ", "　"].forEach(function (mark) {
+        var at = windowText.lastIndexOf(mark);
+        if (at > Math.floor(maxChars * 0.45) && at > cut) cut = at;
+      });
+      if (cut < 0) cut = maxChars - 1;
+      lines.push(rest.slice(0, cut + 1).trim());
+      rest = rest.slice(cut + 1).trim();
+    }
+    if (rest) lines.push(rest);
+  });
+  // Avoid a tiny orphan line at the end by merging it into the previous line.
+  if (lines.length > 1 && lines[lines.length - 1].length <= 3) {
+    lines[lines.length - 2] += lines.pop();
+  }
+  return lines.filter(Boolean);
+}
+function stamp(seconds) {
+  var ms = Math.round(seconds * 1000);
+  var h = Math.floor(ms / 3600000); ms -= h * 3600000;
+  var m = Math.floor(ms / 60000); ms -= m * 60000;
+  var s = Math.floor(ms / 1000); ms -= s * 1000;
+  function pad(n, w) { return String(n).padStart(w, "0"); }
+  return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(s, 2) + "," + pad(ms, 3);
+}
+function makeSrt(text, maxChars, cps) {
+  var lines = splitScript(text, maxChars);
+  var at = 0;
+  var blocks = lines.map(function (line, i) {
+    var duration = Math.max(1.2, line.length / cps);
+    var block = (i + 1) + "\n" + stamp(at) + " --> " + stamp(at + duration) + "\n" + line;
+    at += duration;
+    return block;
+  });
+  return { lines: lines, srt: blocks.join("\n\n") + (blocks.length ? "\n" : ""), seconds: at };
+}
+if (typeof document !== "undefined") {
+  var last = "";
+  function render() {
+    var maxChars = Math.max(6, Number(document.getElementById("maxChars").value) || 16);
+    var cps = Math.max(2, Number(document.getElementById("cps").value) || 5);
+    var result = makeSrt(document.getElementById("script").value, maxChars, cps);
+    last = result.srt;
+    document.getElementById("out").textContent = last || "台本を貼って「字幕を作る」を押してください。";
+    document.getElementById("summary").textContent = result.lines.length
+      ? result.lines.length + "行 / 約" + result.seconds.toFixed(1) + "秒"
+      : "";
+  }
+  document.getElementById("make").addEventListener("click", render);
+  document.getElementById("copy").addEventListener("click", function () {
+    if (!last) render();
+    if (navigator.clipboard) navigator.clipboard.writeText(last);
+  });
+  document.getElementById("download").addEventListener("click", function () {
+    if (!last) render();
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([last], { type: "text/plain;charset=utf-8" }));
+    a.download = "subtitles.srt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+}
+if (typeof module !== "undefined") module.exports = { splitScript: splitScript, makeSrt: makeSrt, stamp: stamp };
+</script>
+</body>
+</html>
