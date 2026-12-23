@@ -810,3 +810,47 @@ natural expression,   no plastic skin, film grain
 - 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
 
 最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-prompt-cleaner/index.html 。明日も別の無料ツールを更新します。
+
+
+## 2026-12-23 実測：Upsampler 登録なしで無料AI動画生成
+
+登録なし・カードなしでAI動画が本当に作れるか、2026-12-23に自分で試しました。結論：作れました。サンタが雪の十字路に立つ2秒の縦型動画が約1分で完成し、透かしなしでダウンロードできました（512×768、MP4、約294KB）。
+
+無料ページ：https://upsampler.com/free-video-generator-no-signup
+このリポジトリ：https://github.com/ximing545-jpg/joke-ai-tools
+
+### できること
+
+- 登録・ログイン・カード入力なしで、文字プロンプトから短い動画を生成できます。画像をアップロードして動かす使い方もできます
+- モデルは LTX 2.5 / LTX 2.3 / Wan 2.2 14B / Wan 2.2 5B から選べます（公式ページ表示）
+- 長さは2〜5秒、縦・横・正方形が選べます
+- 生成物は透かしなしのMP4でダウンロードできます（実測でも透かしは見えませんでした）
+
+### 操作手順
+
+1. 無料ページ https://upsampler.com/free-video-generator-no-signup を開きます
+2. モデルを選びます。迷ったらデフォルトの LTX 2.5 で大丈夫です
+3. 長さ（まず2秒）と画角（縦型なら Portrait 9:16）を選びます
+4. プロンプトを英語で書きます。「誰が・何をする・カメラがどう動くか」まで書くのがコツです
+5. 生成ボタンを押して待ちます。実測では約1分でした（混雑時は変わります）
+6. プレビューを確認して、よければ Download で保存します
+
+### プロンプト例（実測で使ったもの）
+
+`A cute Santa Claus standing at a snowy crossroads at night, two wooden signposts, warm Christmas lights, gentle snowfall, cinematic, the camera slowly pushes in`
+
+結果は、雪とイルミネーションの中でサンタが手を広げる可愛い2秒クリップになりました。看板は十字型の木に化けましたが、素材としては十分使える出来でした。
+
+### 注意
+
+- 無料枠には1日分の上限があります。公式FAQでは LTX 2.5 の2秒クリップで1日3本程度が目安とされています。残り枠の数値は画面に表示されませんでした
+- 無料生成の解像度は低めです（実測512×768、公式FAQでも480〜512p前後）。高画質が要る本番用ではなく、試作・素材集め・SNSの短いループ向きです
+- 任意のHugging Face連携や有料プランの案内が出ますが、生成・ダウンロードの条件ではありませんでした
+- 無料の条件は公式ページの表示が最新です。商用利用の前に利用規約を確認してください
+
+### ついでに：Google Vids 無料25本（公式発表・未実測）
+
+Google公式ブログ（2026-12-16）によると、2027年1月31日まで個人Googleアカウント／Workspaceアカウントで Google Vids のAI動画を最大25本まで無料生成できます（従来は月4本）。入口は vids.new です。25本の数え方（月ごとかどうか）は公式ページと自分のアカウント表示で確認してください。こちらはまだ生成を試していないので、試したら追記します。
+公式：https://blog.google/products-and-platforms/products/workspace/vids-25-videos-offer/
+
+役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます。明日も別の無料ツールを実測して更新します。
