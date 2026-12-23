@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke プロンプト掃除ツール｜無料・登録不要</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#0f1115;color:#eef1f6;margin:0;padding:24px}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:28px;margin:0 0 8px}
+  .sub{color:#aab3c5;line-height:1.7;margin:0 0 20px}
+  textarea{width:100%;min-height:180px;box-sizing:border-box;background:#171b23;color:#eef1f6;border:1px solid #2b3242;border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+  button{background:#4f7cff;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
+  button.ghost{background:#232936;color:#eef1f6}
+  input[type=number]{width:90px;background:#171b23;color:#eef1f6;border:1px solid #2b3242;border-radius:8px;padding:8px}
+  label{color:#c7cedd;font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+  .card{background:#171b23;border:1px solid #2b3242;border-radius:12px;padding:12px}
+  .card b{display:block;font-size:22px}
+  .card span{color:#93a0b8;font-size:13px}
+  .warn{color:#ffb454;font-weight:700}
+  .ok{color:#62d98c;font-weight:700}
+  pre{white-space:pre-wrap;word-break:break-word;background:#171b23;border:1px solid #2b3242;border-radius:12px;padding:14px;line-height:1.7;min-height:60px}
+  .note{color:#93a0b8;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧹 Joke プロンプト掃除ツール</h1>
+  <p class="sub">AI画像・動画のプロンプトを貼るだけ。文字数を数えて、重複した行と余分なスペースを掃除します。登録なし・カードなし・インストールなし。ブラウザの中で動くので、プロンプトはどこにも送信されません。</p>
+
+  <textarea id="input" placeholder="ここにプロンプトを貼ってください（日本語でも英語でもOK）"></textarea>
+
+  <div class="row">
+    <label>上限文字数 <input type="number" id="limit" value="1000" min="1"></label>
+    <label><input type="checkbox" id="optSpace" checked> 連続スペースを整理</label>
+    <label><input type="checkbox" id="optDup" checked> 重複した行を削除</label>
+    <label><input type="checkbox" id="optEmpty" checked> 空行を削除</label>
+  </div>
+  <div class="row">
+    <button id="cleanBtn">掃除する</button>
+    <button id="sampleBtn" class="ghost">サンプルを入れる</button>
+    <button id="copyBtn" class="ghost">掃除後をコピー</button>
+    <button id="dlBtn" class="ghost">.txtでダウンロード</button>
+  </div>
+
+  <div class="stats">
+    <div class="card"><b id="stChars">0</b><span>掃除後の文字数</span></div>
+    <div class="card"><b id="stNoSpace">0</b><span>スペース除く文字数</span></div>
+    <div class="card"><b id="stWords">0</b><span>単語数（目安）</span></div>
+    <div class="card"><b id="stLines">0</b><span>行数</span></div>
+    <div class="card"><b id="stRemoved">0</b><span>消した重複行</span></div>
+    <div class="card"><b id="stLeft">-</b><span>上限まであと</span></div>
+  </div>
+  <p id="verdict"></p>
+
+  <h3>掃除後のプロンプト</h3>
+  <pre id="output">まだ何もありません。プロンプトを貼って「掃除する」を押してください。</pre>
+
+  <h3>よく繰り返されているフレーズ（カンマ区切り）</h3>
+  <pre id="dups">なし</pre>
+
+  <p class="note">注意：このツールは文章の意味までは判断しません。似ているけど違う行は消しません（完全一致の行だけ消します）。上限文字数は使うAIサービス側の仕様に合わせて変えてください。</p>
+</div>
+
+<script>
+// === PURE FUNCTIONS START ===
+function cleanPrompt(text, opts) {
+  opts = opts || {};
+  var lines = String(text == null ? "" : text).replace(/\r\n?/g, "\n").split("\n");
+  var seen = {};
+  var out = [];
+  var removedDup = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (opts.space) line = line.replace(/[ \t　]+/g, " ");
+    if (opts.empty && line === "") continue;
+    if (opts.dup && line !== "") {
+      var key = line.toLowerCase();
+      if (seen[key]) { removedDup++; continue; }
+      seen[key] = true;
+    }
+    out.push(line);
+  }
+  return { text: out.join("\n"), removedDup: removedDup };
+}
+function promptStats(text) {
+  var t = String(text == null ? "" : text);
+  var words = t.trim() === "" ? 0 : t.trim().split(/\s+/).length;
+  return {
+    chars: t.length,
+    noSpace: t.replace(/\s/g, "").length,
+    words: words,
+    lines: t === "" ? 0 : t.split("\n").length
+  };
+}
+function repeatedPhrases(text) {
+  var parts = String(text == null ? "" : text).split(/[,、\n]/);
+  var counts = {};
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim().toLowerCase();
+    if (p.length < 3) continue;
+    counts[p] = (counts[p] || 0) + 1;
+  }
+  return Object.keys(counts)
+    .filter(function (k) { return counts[k] >= 2; })
+    .map(function (k) { return { phrase: k, count: counts[k] }; })
+    .sort(function (a, b) { return b.count - a.count; });
+}
+// === PURE FUNCTIONS END ===
+
+var lastCleaned = "";
+function run() {
+  var input = document.getElementById("input").value;
+  var limit = parseInt(document.getElementById("limit").value, 10) || 1000;
+  var res = cleanPrompt(input, {
+    space: document.getElementById("optSpace").checked,
+    dup: document.getElementById("optDup").checked,
+    empty: document.getElementById("optEmpty").checked
+  });
+  lastCleaned = res.text;
+  var st = promptStats(res.text);
+  document.getElementById("stChars").textContent = st.chars;
+  document.getElementById("stNoSpace").textContent = st.noSpace;
+  document.getElementById("stWords").textContent = st.words;
+  document.getElementById("stLines").textContent = st.lines;
+  document.getElementById("stRemoved").textContent = res.removedDup;
+  document.getElementById("stLeft").textContent = limit - st.chars;
+  var v = document.getElementById("verdict");
+  if (st.chars === 0) { v.textContent = ""; }
+  else if (st.chars > limit) { v.innerHTML = '<span class="warn">上限を ' + (st.chars - limit) + ' 文字オーバーしています。繰り返しフレーズから削るのがおすすめです。</span>'; }
+  else { v.innerHTML = '<span class="ok">上限以内です。このまま貼って使えます。</span>'; }
+  document.getElementById("output").textContent = res.text || "（空です）";
+  var dups = repeatedPhrases(input);
+  document.getElementById("dups").textContent = dups.length
+    ? dups.map(function (d) { return "・" + d.phrase + " ×" + d.count; }).join("\n")
+    : "なし";
+}
+document.getElementById("cleanBtn").addEventListener("click", run);
+document.getElementById("input").addEventListener("input", run);
+document.getElementById("sampleBtn").addEventListener("click", function () {
+  document.getElementById("input").value =
+    "cinematic portrait,  soft window light,  detailed skin texture\n" +
+    "cinematic portrait, soft window light, detailed skin texture\n" +
+    "\n" +
+    "shot on 85mm lens, shallow depth of field, cinematic portrait\n" +
+    "natural expression,   no plastic skin, film grain";
+  run();
+});
+document.getElementById("copyBtn").addEventListener("click", function () {
+  if (!lastCleaned) run();
+  navigator.clipboard.writeText(lastCleaned).then(function () { alert("コピーしました"); });
+});
+document.getElementById("dlBtn").addEventListener("click", function () {
+  if (!lastCleaned) run();
+  var blob = new Blob([lastCleaned], { type: "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cleaned-prompt.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
