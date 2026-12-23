@@ -753,3 +753,60 @@ python3 check.py
 - 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
 
 最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-subtitle-splitter/index.html 。明日も別の無料ツールを更新します。
+
+
+---
+
+## 2026-12-23 新ツール：Joke プロンプト掃除ツール
+
+AI画像・動画のプロンプト、長く書き足していくうちに同じ行が二重に入ったり、上限文字数を超えたりしていませんか。貼るだけで文字数を数えて、重複した行と余分なスペースを掃除する無料ツールを自作しました。登録不要、カード不要、インストール不要。ブラウザの中で動くので、プロンプトはどこにも送信されません。
+
+自分でテストしてから公開しています：重複行と空行と連続スペース入りのサンプル（5行）を入れたところ、重複1行を削除して3行・170文字に整理され、繰り返しフレーズ「cinematic portrait ×3」も正しく検出されることを確認済みです。
+
+ツール本体：https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-prompt-cleaner/index.html
+リポジトリ全体：https://github.com/ximing545-jpg/joke-ai-tools
+
+### できること（5つ）
+
+- 掃除後の文字数、スペースを除く文字数、単語数、行数をその場で表示します
+- 上限文字数（初期値1000文字）を決めると、あと何文字使えるか、オーバーしたら何文字超えたかを表示します
+- 完全に同じ行が二重に入っていたら、2行目以降を自動で消します（大文字・小文字の違いは同じ行として扱います）
+- 連続スペースと空行を整理して、貼り付け先で崩れにくい形にします
+- カンマ区切りで繰り返されているフレーズを回数付きで一覧表示するので、削る場所がすぐ分かります
+
+### 操作手順（7ステップ）
+
+1. リポジトリ https://github.com/ximing545-jpg/joke-ai-tools を開き、`joke-prompt-cleaner/index.html` をダウンロードします（ツール直リンク：https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-prompt-cleaner/index.html ）
+2. ダウンロードした `index.html` をダブルクリックして、ブラウザで開きます
+3. 上の入力欄にプロンプトを貼ります。日本語でも英語でも大丈夫です。まず試したい人は「サンプルを入れる」ボタンを押してください
+4. 使うAIサービスの上限に合わせて「上限文字数」を変えます（分からなければ1000のままでOKです）
+5. 「掃除する」を押すと、掃除後のプロンプトと文字数、消した重複行の数が表示されます。入力するたびに自動でも更新されます
+6. 上限オーバーと出たら、「よく繰り返されているフレーズ」を見て、回数の多いものから削ってください
+7. 「掃除後をコピー」でそのまま生成サイトに貼るか、「.txtでダウンロード」で `cleaned-prompt.txt` として保存します
+
+### 例（そのまま試せます）
+
+入力（重複行・空行・連続スペース入り）：
+
+```text
+cinematic portrait,  soft window light,  detailed skin texture
+cinematic portrait, soft window light, detailed skin texture
+
+shot on 85mm lens, shallow depth of field, cinematic portrait
+natural expression,   no plastic skin, film grain
+```
+
+出力は3行・170文字になり、重複1行が消え、「cinematic portrait ×3」「soft window light ×2」「detailed skin texture ×2」が繰り返しフレーズとして出ます。
+
+### ファイル説明
+
+- `joke-prompt-cleaner/index.html`：単一ファイルのウェブページ。全部の機能がこの1ファイルに入っています
+
+### 注意
+
+- 消すのは「完全に同じ行」だけです。似ているけど意味が違う行は消しません。文章の意味までは判断しないので、最後は自分の目で一度読んでください
+- 上限文字数はサービスごとに違います。使うサイトの仕様に合わせて数字を変えてください
+- 無料・オープンソースです。ダウンロード、改変、転載は自由です
+- 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
+
+最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-prompt-cleaner/index.html 。明日も別の無料ツールを更新します。
