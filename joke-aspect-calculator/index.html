@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke 画面比率・切り抜き計算ツール</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.7;color:#111}label{display:block;margin:12px 0 4px;font-weight:700}input,select,textarea{width:100%;padding:10px;font-size:16px;box-sizing:border-box}button{padding:10px 18px;font-size:16px;margin:14px 8px 14px 0;cursor:pointer}#out{white-space:pre-wrap;background:#f4f4f5;padding:16px;border-radius:10px;min-height:120px}.note{color:#555;font-size:14px}</style></head>
+<body>
+<h1>Joke 画面比率・切り抜き計算ツール</h1>
+<p>元の画像・動画のサイズを入れると、投稿先の比率に切り抜いたとき「残るサイズ」と「失われる割合」を計算します。登録なし、ブラウザ内だけで動きます。</p>
+<label>元の横幅（px）</label><input id="w" type="number" value="1920" min="1">
+<label>元の高さ（px）</label><input id="h" type="number" value="1080" min="1">
+<label>投稿先の比率</label>
+<select id="preset">
+<option value="9:16">9:16 縦動画（1080×1920）</option>
+<option value="16:9">16:9 横動画（1920×1080）</option>
+<option value="4:5">4:5 縦画像（1080×1350）</option>
+<option value="3:4">3:4 縦画像（1080×1440）</option>
+<option value="1:1">1:1 正方形（1080×1080）</option>
+<option value="2:3">2:3 縦画像（1000×1500）</option>
+</select>
+<button id="calc">計算する</button><button id="sample">サンプルを入れる（1080×1350）</button><button id="copy">結果をコピー</button>
+<div id="out"></div>
+<p class="note">注意：中央切り抜き前提の計算です。被写体が端にある場合は、編集ソフトで切り抜き位置をずらしてください。</p>
+<script>
+function gcd(a,b){return b?gcd(b,a%b):a}
+function calc(w,h,rw,rh){
+  var g=gcd(w,h), ratio=(w/g)+":"+(h/g);
+  var target=rw/rh, src=w/h, cw,ch;
+  if(src>target){ch=h;cw=Math.floor(h*target)}else{cw=w;ch=Math.floor(w/target)}
+  var loss=(1-(cw*ch)/(w*h))*100;
+  var scaleW=1080, scaleH=Math.round(1080*rh/rw);
+  return {ratio:ratio,cw:cw,ch:ch,loss:loss,scaleW:scaleW,scaleH:scaleH};
+}
+function run(){
+  var w=+document.getElementById('w').value,h=+document.getElementById('h').value;
+  var p=document.getElementById('preset').value.split(':'),rw=+p[0],rh=+p[1];
+  if(!w||!h){document.getElementById('out').textContent='横幅と高さを入れてください。';return}
+  var r=calc(w,h,rw,rh);
+  document.getElementById('out').textContent=
+    '元のサイズ：'+w+'×'+h+'（比率 '+r.ratio+'）\n'+
+    '投稿先の比率：'+rw+':'+rh+'\n'+
+    '中央切り抜き後に残るサイズ：'+r.cw+'×'+r.ch+'\n'+
+    '失われる面積：約'+r.loss.toFixed(1)+'%\n'+
+    '横幅1080pxにそろえた書き出し目安：'+r.scaleW+'×'+r.scaleH+'\n'+
+    (r.loss<0.1?'判定：ほぼそのまま使えます。切り抜きは不要です。':
+     r.loss<25?'判定：少し切れます。被写体が中央なら問題なし。':
+     '判定：大きく切れます。撮影し直すか、余白（ぼかし背景）追加がおすすめです。');
+}
+document.getElementById('calc').onclick=run;
+document.getElementById('sample').onclick=function(){document.getElementById('w').value=1080;document.getElementById('h').value=1350;document.getElementById('preset').value='4:5';run()};
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(document.getElementById('out').textContent)};
+['w','h','preset'].forEach(function(id){document.getElementById(id).addEventListener('input',run)});
+run();
+</script></body></html>
