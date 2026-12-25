@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke 動画ファイルサイズ計算ツール</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.7;color:#1a1a1a}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,select{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
+button{padding:10px 18px;font-size:16px;margin:16px 8px 0 0;cursor:pointer}
+#result{background:#f4f6f8;border-radius:8px;padding:16px;margin-top:20px;white-space:pre-wrap}
+.note{color:#555;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Joke 動画ファイルサイズ計算ツール</h1>
+<p>書き出す前に、動画ファイルが何MBになるかと、アップロードに何分かかるかを計算します。登録不要、インストール不要。ブラウザの中だけで動くので、入力した数字はどこにも送信されません。</p>
+
+<label for="minutes">動画の長さ（分）</label>
+<input id="minutes" type="number" min="0" step="1" value="1">
+<label for="seconds">動画の長さ（秒の端数）</label>
+<input id="seconds" type="number" min="0" max="59" step="1" value="0">
+<label for="preset">画質の目安（映像ビットレート）</label>
+<select id="preset">
+  <option value="2.5">軽め 2.5 Mbps</option>
+  <option value="5">標準 5 Mbps</option>
+  <option value="8">きれい 8 Mbps</option>
+  <option value="12" selected>高画質 12 Mbps</option>
+  <option value="20">とても高画質 20 Mbps</option>
+  <option value="custom">自分で入力する</option>
+</select>
+<label for="bitrate">映像ビットレート（Mbps）</label>
+<input id="bitrate" type="number" min="0" step="0.1" value="12">
+<label for="audio">音声ビットレート（kbps）</label>
+<input id="audio" type="number" min="0" step="1" value="128">
+<label for="upload">アップロード速度（Mbps）</label>
+<input id="upload" type="number" min="0" step="1" value="50">
+
+<button id="calc" type="button">計算する</button>
+<button id="copy" type="button">結果をコピー</button>
+<div id="result" aria-live="polite"></div>
+<p class="note">注意：これは目安の計算です。実際のファイルサイズは、映像の動きや書き出し設定（可変ビットレートなど）で変わります。ビットレートの目安は一般的な入力例で、投稿先の推奨値ではありません。投稿先の上限は公式ヘルプで確認してください。</p>
+
+<script>
+function calcSize(durationSec, videoMbps, audioKbps) {
+  var totalMbps = videoMbps + audioKbps / 1000;
+  var sizeMB = totalMbps * durationSec / 8;
+  return { totalMbps: totalMbps, sizeMB: sizeMB, sizeGB: sizeMB / 1000 };
+}
+function uploadSeconds(sizeMB, uploadMbps) {
+  if (!uploadMbps || uploadMbps <= 0) return null;
+  return sizeMB * 8 / uploadMbps;
+}
+function formatDuration(sec) {
+  if (sec === null || !isFinite(sec)) return "計算できません（速度を入れてください）";
+  if (sec < 60) return "約" + sec.toFixed(1) + "秒";
+  var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  if (s === 60) { m += 1; s = 0; }
+  return "約" + m + "分" + s + "秒";
+}
+function judge(sizeMB) {
+  if (sizeMB < 100) return "軽いです。スマホの空き容量をあまり圧迫しません。";
+  if (sizeMB < 500) return "中くらいです。アップロード前にWi-Fiの確認がおすすめです。";
+  return "大きいです。ビットレートを下げるか、分割を検討してください。";
+}
+function buildResult(durationSec, videoMbps, audioKbps, uploadMbps) {
+  var r = calcSize(durationSec, videoMbps, audioKbps);
+  var up = uploadSeconds(r.sizeMB, uploadMbps);
+  return "動画の長さ：" + durationSec + "秒\n" +
+    "合計ビットレート：" + r.totalMbps.toFixed(3) + " Mbps（映像" + videoMbps + " + 音声" + audioKbps + "kbps）\n" +
+    "ファイルサイズ目安：約" + r.sizeMB.toFixed(1) + " MB（約" + r.sizeGB.toFixed(3) + " GB）\n" +
+    "アップロード時間（" + uploadMbps + " Mbps）： " + formatDuration(up) + "\n" +
+    "判定：" + judge(r.sizeMB);
+}
+if (typeof document !== "undefined") {
+  var $ = function (id) { return document.getElementById(id); };
+  function run() {
+    var dur = (parseFloat($("minutes").value) || 0) * 60 + (parseFloat($("seconds").value) || 0);
+    var vb = parseFloat($("bitrate").value) || 0;
+    var ab = parseFloat($("audio").value) || 0;
+    var up = parseFloat($("upload").value) || 0;
+    $("result").textContent = buildResult(dur, vb, ab, up);
+  }
+  $("preset").addEventListener("change", function () {
+    if (this.value !== "custom") { $("bitrate").value = this.value; }
+    run();
+  });
+  ["minutes","seconds","bitrate","audio","upload"].forEach(function (id) {
+    $(id).addEventListener("input", run);
+  });
+  $("calc").addEventListener("click", run);
+  $("copy").addEventListener("click", function () {
+    if (navigator.clipboard) navigator.clipboard.writeText($("result").textContent);
+  });
+  run();
+}
+</script>
+</body>
+</html>
