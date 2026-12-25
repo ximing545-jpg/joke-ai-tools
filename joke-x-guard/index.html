@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke X-Guard · X 防限流体检 & 实时监测面板</title>
+<style>
+:root {
+  --bg: #0b0f14;
+  --bg2: #111820;
+  --card: #15202b;
+  --card2: #1b2836;
+  --line: #2a3a4a;
+  --text: #e7eef6;
+  --muted: #8b9bab;
+  --blue: #1d9bf0;
+  --blue2: #0c7abf;
+  --green: #00ba7c;
+  --amber: #ffb020;
+  --red: #f4212e;
+  --shadow: 0 10px 30px rgba(0,0,0,.28);
+  --radius: 16px;
+  font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { min-height: 100vh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+header.app {
+  display: flex; justify-content: space-between; gap: 16px; align-items: flex-end;
+  padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+}
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo {
+  width: 42px; height: 42px; border-radius: 12px; background: #000; color: #fff;
+  display: grid; place-items: center; font-weight: 800; border: 1px solid #2f3b48;
+}
+h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+.sub { color: var(--muted); margin: 4px 0 0; font-size: 13px; }
+.tabs { display: flex; gap: 8px; background: var(--bg2); padding: 6px; border-radius: 999px; border: 1px solid var(--line); }
+.tab {
+  border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; cursor: pointer;
+}
+.tab.active { background: var(--blue); color: white; font-weight: 700; }
+.panel { display: none; }
+.panel.active { display: block; }
+.grid2 { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
+label { display: block; font-size: 13px; color: #c5d2de; margin: 12px 0 6px; }
+textarea, input[type=text], input[type=number], select {
+  width: 100%; background: #0d141c; border: 1px solid #314354; border-radius: 12px; padding: 10px 12px; outline: none;
+}
+textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+textarea:focus, input:focus, select:focus { border-color: var(--blue); }
+.meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: #d5e0ea; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btn {
+  border: 1px solid #345066; background: #1a2836; color: var(--text); border-radius: 999px; padding: 8px 13px; cursor: pointer;
+}
+.btn:hover { border-color: var(--blue); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: white; font-weight: 700; }
+.btn.good { background: #0d3b2e; border-color: #1d6b52; }
+.scorebox { display: flex; gap: 16px; align-items: center; }
+.ring { width: 128px; height: 128px; flex: none; }
+.badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+.badge.safe { background: rgba(0,186,124,.15); color: #3ddc9a; }
+.badge.warn { background: rgba(255,176,32,.15); color: #ffc857; }
+.badge.danger { background: rgba(244,33,46,.16); color: #ff6b75; }
+.checks { list-style: none; padding: 0; margin: 12px 0 0; }
+.checks li { border-top: 1px solid var(--line); padding: 9px 0; font-size: 14px; line-height: 1.45; }
+.checks li b { display: block; }
+.ok { color: #3ddc9a; }
+.warnc { color: #ffc857; }
+.bad { color: #ff6b75; }
+.preview {
+  margin-top: 8px; background: #0d141c; border: 1px solid #314354; border-radius: 12px; padding: 10px 12px;
+  white-space: pre-wrap; min-height: 48px; line-height: 1.55; font-size: 14px;
+}
+mark.hit { background: rgba(244,33,46,.35); color: #ffd0d4; border-radius: 4px; padding: 0 2px; }
+mark.link { background: rgba(255,176,32,.28); color: #ffe1a3; border-radius: 4px; padding: 0 2px; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 14px 0; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-height: 104px; }
+.kpi .k { color: var(--muted); font-size: 12px; }
+.kpi .v { font-size: 26px; font-weight: 800; margin-top: 8px; letter-spacing: -.3px; }
+.kpi .s { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.35; }
+.account {
+  display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+}
+.who { display: flex; gap: 12px; align-items: center; }
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(145deg, #1d9bf0, #0b3a5c);
+  display: grid; place-items: center; font-weight: 800; font-size: 22px;
+}
+.pin {
+  display: inline-block; margin-top: 8px; background: rgba(244,33,46,.14); color: #ff8b93;
+  border: 1px solid rgba(244,33,46,.35); border-radius: 999px; padding: 4px 10px; font-size: 13px;
+}
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; padding: 8px 4px 0; }
+.barcol { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; }
+.bar { width: 100%; max-width: 42px; border-radius: 8px 8px 3px 3px; min-height: 3px; }
+.bar.high { background: var(--red); }
+.bar.medium { background: var(--amber); }
+.bar.low, .bar.clean { background: var(--green); }
+.barlab { color: var(--muted); font-size: 10px; margin-top: 6px; writing-mode: vertical-rl; transform: rotate(180deg); height: 42px; }
+.barval { font-size: 11px; margin-bottom: 4px; color: #d5e0ea; }
+.legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; margin-top: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.alerts { display: grid; gap: 10px; }
+.alert { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--card2); }
+.alert.high { border-color: rgba(244,33,46,.45); }
+.alert.medium { border-color: rgba(255,176,32,.4); }
+.alert h3 { margin: 0 0 6px; font-size: 15px; }
+.alert p { margin: 0; line-height: 1.5; font-size: 14px; }
+.alert .act { margin-top: 6px; color: #d7e6f5; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+.toolbar input { max-width: 220px; }
+.filters button.active { background: var(--blue); border-color: var(--blue); color: white; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+td.text { max-width: 280px; }
+.drop {
+  border: 1px dashed #3d556b; border-radius: 14px; padding: 12px; color: var(--muted); font-size: 13px; margin-top: 10px;
+}
+.drop.over { border-color: var(--blue); background: rgba(29,155,240,.08); }
+.toast {
+  position: fixed; right: 16px; bottom: 16px; background: #10202e; border: 1px solid var(--blue);
+  padding: 10px 14px; border-radius: 12px; display: none; z-index: 5;
+}
+.small { font-size: 12px; color: var(--muted); }
+@media (max-width: 980px) {
+  .grid2, .account, .kpis { grid-template-columns: 1fr; }
+  header.app { flex-direction: column; align-items: stretch; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="brand">
+      <div class="logo">X</div>
+      <div>
+        <h1>Joke X-Guard · X 防限流体检 &amp; 实时监测面板</h1>
+        <p class="sub">纯本地运行，不上传正文，不需要联网。双击本文件即可使用。</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="guard" type="button">发帖前防限流体检</button>
+      <button class="tab" data-tab="monitor" type="button">账号实时监测面板</button>
+    </div>
+  </header>
+
+  <section id="guard" class="panel active">
+    <div class="grid2">
+      <div class="card">
+        <h2>发帖前检查</h2>
+        <label for="mainText">主贴正文</label>
+        <textarea id="mainText" placeholder="把准备发出去的主贴贴在这里"></textarea>
+        <div class="meta"><span id="charInfo">0 字</span><span id="langInfo">语言：—</span></div>
+
+        <label for="selfText">自评 / 评论区文案（可选）</label>
+        <textarea id="selfText" placeholder="准备放在自己第一条评论里的内容"></textarea>
+
+        <label for="prevSelf">上一条自评文案（可选，用来查重复）</label>
+        <textarea id="prevSelf" placeholder="上一条自评，重复度 ≥ 70% 会红牌"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="mediaType">媒体类型</label>
+            <select id="mediaType">
+              <option value="text">纯文字</option>
+              <option value="image">图片</option>
+              <option value="video">短视频</option>
+            </select>
+          </div>
+          <div>
+            <label for="hourCount">最近 1 小时已发帖数</label>
+            <select id="hourCount">
+              <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+              <option value="10">10+</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="gapMin">距上一条间隔（分钟）</label>
+            <input id="gapMin" type="number" min="0" step="1" value="60">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <label class="check"><input id="repeatLink" type="checkbox"> 是否重复粘贴同一外链</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="purifyBtn" type="button">自动净化主贴</button>
+          <button class="btn" id="copyMain" type="button">复制主贴</button>
+          <button class="btn" id="copySelf" type="button">复制自评</button>
+          <button class="btn" id="exampleBtn" type="button">填入高危示例（复现今日问题）</button>
+          <button class="btn" id="clearBtn" type="button">清空</button>
+        </div>
+        <p class="hint">净化会把主贴外链移到自评，并只保留前 2 个话题标签。不会自动发帖。</p>
+      </div>
+
+      <div class="card">
+        <h2>实时体检结果</h2>
+        <div class="scorebox">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#243444" stroke-width="10"></circle>
+            <circle id="guardArc" cx="60" cy="60" r="50" fill="none" stroke="#1d9bf0" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
+            <text id="guardScore" x="60" y="66" text-anchor="middle" fill="#e7eef6" font-size="26" font-weight="800">100</text>
+          </svg>
+          <div>
+            <div id="guardBadge" class="badge safe">安全可发</div>
+            <p class="hint" id="guardSummary">输入正文后即时计算，满分 100。</p>
+          </div>
+        </div>
+        <ul class="checks" id="checkList"></ul>
+        <label>主贴高亮</label>
+        <div class="preview" id="mainPreview">（空）</div>
+        <label>自评预览</label>
+        <div class="preview" id="selfPreview">（空）</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="monitor" class="panel">
+    <div class="card account" id="accountHead"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h2>近帖曝光分布</h2>
+      <div class="chart" id="chart"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--red)"></i>红色：0 曝光回复降权或敏感词</span>
+        <span><i class="dot" style="background:var(--amber)"></i>黄色：主贴外链、重复自评或标签堆砌</span>
+        <span><i class="dot" style="background:var(--green)"></i>绿色：未见上述单项风险</span>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h2>风险告警汇总</h2>
+        <div class="alerts" id="alerts"></div>
+      </div>
+      <div class="card">
+        <h2>导入新的监测结果</h2>
+        <p class="hint">运行 <code>python3 x_monitor.py --input sample_raw_x.json --out x_monitor_data.json</code> 后，把生成的 <code>x_monitor_data.json</code> 拖进来，或点按钮选择。数据只在本机浏览器里解析。</p>
+        <div class="actions">
+          <button class="btn primary" id="importBtn" type="button">导入 x_monitor_data.json</button>
+          <button class="btn" id="resetData" type="button">恢复内置基线</button>
+          <input id="fileInput" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div class="drop" id="dropZone">把 x_monitor_data.json 拖到这里</div>
+        <p class="small" id="importStatus">当前：内置 2026-12-25 18:50（北京时间）核验基线</p>
+
+        <h2 style="margin-top:18px">人工查验 Shadowban</h2>
+        <div class="toolbar">
+          <input id="handleBox" type="text" value="JokeAIPromaf" aria-label="X 用户名">
+          <button class="btn" id="openSearch" type="button">最新搜索 from:用户</button>
+          <button class="btn" id="openProfile" type="button">打开主页</button>
+          <button class="btn" id="openReplies" type="button">查看回复页</button>
+          <button class="btn" id="openReplySearch" type="button">搜索该账号回复</button>
+        </div>
+        <p class="hint">这些链接在新标签打开 X。用未登录或另一个账号看：最新搜索里如果完全找不到该账号的帖，或回复页异常空白，再结合本面板的 0 曝光记录判断。搜索不到不等于官方盖章，只是人工对照。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>逐帖体检明细</h2>
+      <div class="toolbar filters" id="filters">
+        <button class="btn active" data-filter="all" type="button">全部</button>
+        <button class="btn" data-filter="alert" type="button">仅看告警</button>
+        <button class="btn" data-filter="main" type="button">仅主贴</button>
+        <button class="btn" data-filter="reply" type="button">仅回复</button>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="created_at">时间</th>
+              <th data-sort="kind_label">类型</th>
+              <th data-sort="impression_count">曝光</th>
+              <th data-sort="like_count">赞</th>
+              <th data-sort="media">媒体</th>
+              <th>正文</th>
+              <th>标记</th>
+              <th>链接</th>
+            </tr>
+          </thead>
+          <tbody id="postBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="preload-data" type="application/json">{
+  "schema": "joke-x-guard/v1",
+  "generated_at": "2026-12-25T18:56:38+08:00",
+  "captured_at": "2026-12-25T18:50:00+08:00",
+  "source": "offline:sample_raw_x.json",
+  "account": {
+    "id": "2125107653764661248",
+    "name": "Yuna",
+    "username": "JokeAIPromaf",
+    "verified": true,
+    "verified_type": "blue",
+    "created_at": "2026-11-24",
+    "description": "🧪 每天实测免费AI工具｜生图·视频·代码",
+    "pinned_tweet_id": "2133240581077999947",
+    "pinned": {
+      "pinned_tweet_id": "2133240581077999947",
+      "status": "not_found",
+      "broken": true,
+      "message": "置顶帖失效：ID 2133240581077999947 不存在"
+    },
+    "public_metrics": {
+      "followers_count": 40,
+      "following_count": 37,
+      "tweet_count": 271,
+      "media_count": 23,
+      "like_count": 78
+    }
+  },
+  "deltas": {
+    "followers_count": null,
+    "following_count": null,
+    "tweet_count": null,
+    "compared_with": null,
+    "note": "首次快照，没有上一份历史可比"
+  },
+  "summary": {
+    "health_score": 12,
+    "health_label": "高危限流预警",
+    "health_tier": "danger",
+    "posts_analyzed": 15,
+    "avg_impressions": 15.27,
+    "impression_sum": 229,
+    "zero_impression_external_replies": 1,
+    "main_posts": 7,
+    "main_posts_with_external_url": 5,
+    "main_post_external_url_ratio": 0.7143,
+    "burst_windows": [
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 10:23",
+        "end": "2026-12-25 11:23",
+        "count": 11,
+        "post_ids": [
+          "2136286776801341614",
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758",
+          "2136300027442090225",
+          "2136300191170941309",
+          "2136301638063399402",
+          "2136301684947144941"
+        ]
+      },
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 11:03",
+        "end": "2026-12-25 11:45",
+        "count": 12,
+        "post_ids": [
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758",
+          "2136300027442090225",
+          "2136300191170941309",
+          "2136301638063399402",
+          "2136301684947144941",
+          "2136307413867549119",
+          "2136307359383515479"
+        ]
+      },
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 11:22",
+        "end": "2026-12-25 12:20",
+        "count": 6,
+        "post_ids": [
+          "2136301638063399402",
+          "2136301684947144941",
+          "2136307413867549119",
+          "2136307359383515479",
+          "2136315942288364025",
+          "2136316031618453608"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:03",
+        "end": "2026-12-25 11:04",
+        "count": 6,
+        "post_ids": [
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:16",
+        "end": "2026-12-25 11:17",
+        "count": 2,
+        "post_ids": [
+          "2136300027442090225",
+          "2136300191170941309"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:17",
+        "end": "2026-12-25 11:22",
+        "count": 2,
+        "post_ids": [
+          "2136300191170941309",
+          "2136301638063399402"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:22",
+        "end": "2026-12-25 11:23",
+        "count": 2,
+        "post_ids": [
+          "2136301638063399402",
+          "2136301684947144941"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:45",
+        "end": "2026-12-25 11:45",
+        "count": 2,
+        "post_ids": [
+          "2136307413867549119",
+          "2136307359383515479"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 12:19",
+        "end": "2026-12-25 12:20",
+        "count": 2,
+        "post_ids": [
+          "2136315942288364025",
+          "2136316031618453608"
+        ]
+      }
+    ],
+    "burst_label": "11:03–11:04 · 6 条",
+    "duplicate_self_reply_pairs": 1,
+    "duplicate_self_reply_posts": 2,
+    "duplicate_pairs": [
+      {
+        "a": "2136297109121106055",
+        "b": "2136296949280309758",
+        "similarity": 1.0,
+        "text": "链接都在这👇我每天整理的免费AI工具教程仓库：..."
+      }
+    ],
+    "hashtag_stuffing_posts": 3,
+    "sensitive_posts": 2,
+    "pinned_broken": true,
+    "deductions": [
+      {
+        "points": 8,
+        "reason": "置顶帖失效"
+      },
+      {
+        "points": 20,
+        "reason": "1 条外部回复曝光为 0"
+      },
+      {
+        "points": 12,
+        "reason": "60 分钟内连发 ≥3 条"
+      },
+      {
+        "points": 5,
+        "reason": "5 分钟内连发 ≥2 条"
+      },
+      {
+        "points": 10,
+        "reason": "自评文案重复"
+      },
+      {
+        "points": 10,
+        "reason": "主贴外链占比 ≥50%"
+      },
+      {
+        "points": 6,
+        "reason": "3 条话题标签超过 2 个"
+      },
+      {
+        "points": 12,
+        "reason": "2 条命中敏感/擦边词"
+      },
+      {
+        "points": 5,
+        "reason": "近帖平均曝光低于 50"
+      }
+    ]
+  },
+  "alerts": [
+    {
+      "level": "high",
+      "title": "外部回复 0 曝光",
+      "detail": "回复 2136286776801341614 曝光为 0，对方原帖曝光 17772。这是典型的回复降权信号。",
+      "action": "先停掉对外回复 12–24 小时，不要连续在大号评论区贴相似句式。恢复后每条回复写具体观点，避免链接和重复话术。"
+    },
+    {
+      "level": "high",
+      "title": "短时高频连发",
+      "detail": "最密时段 11:03–11:04 共 6 条（5分钟内≥2条）；11:03–11:45 共 12 条（60分钟内≥3条）。",
+      "action": "停发 12–24 小时降频。之后主贴至少间隔 30 分钟，1 小时内不要超过 2 条。"
+    },
+    {
+      "level": "high",
+      "title": "自评重复话术",
+      "detail": "发现 1 组相似度 ≥75% 的自评。重复粘贴同一段仓库链接话术，容易被判刷屏。",
+      "action": "清理重复自评话术。每条自评改写成和主贴相关的一句补充，不要复制上一条。"
+    },
+    {
+      "level": "medium",
+      "title": "主贴直挂外链",
+      "detail": "7 条主贴里有 5 条带外链，占比 71%。",
+      "action": "主贴去外链。链接放到自己的第一条评论，主贴只留内容和媒体。"
+    },
+    {
+      "level": "high",
+      "title": "敏感/擦边词",
+      "detail": "命中：娇喘、淫荡、调教。这类词容易触发内容降权。",
+      "action": "删掉或改写含擦边词的帖和自评，后续标题不要用性暗示词博点击。"
+    },
+    {
+      "level": "medium",
+      "title": "话题标签堆砌",
+      "detail": "3 条帖子的话题标签超过 2 个。",
+      "action": "每条最多保留 1–2 个真正相关的标签，其余删掉。"
+    },
+    {
+      "level": "medium",
+      "title": "置顶帖失效",
+      "detail": "置顶帖失效：ID 2133240581077999947 不存在。主页置顶指向已删除或不存在的帖。",
+      "action": "到主页取消失效置顶，改置顶一条仍然存在、表现正常的帖子。"
+    },
+    {
+      "level": "medium",
+      "title": "近期曝光",
+      "detail": "纳入统计的 15 条平均曝光 15.27。",
+      "action": "先处理上面的降权因素，再观察后续新帖曝光是否回到正常区间。"
+    }
+  ],
+  "posts": [
+    {
+      "id": "2136316031618453608",
+      "created_at": "2026-12-25 12:20",
+      "created_at_raw": "2026-12-25T12:20:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们听这个音色行不行？我试了3个，这个最淫荡😳",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 27,
+      "like_count": 0,
+      "bookmark_count": 0,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [
+        "淫荡"
+      ],
+      "marketing_hits": [],
+      "reply_to": "2136315942288364025",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "敏感/擦边词：淫荡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136316031618453608"
+    },
+    {
+      "id": "2136315942288364025",
+      "created_at": "2026-12-25 12:19",
+      "created_at_raw": "2026-12-25T12:19:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "全网调教Muse娇喘的方法，我真试出来了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 35,
+      "like_count": 0,
+      "bookmark_count": 0,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://fish.audio"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [
+        "娇喘",
+        "调教"
+      ],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "敏感/擦边词：娇喘、调教",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136315942288364025"
+    },
+    {
+      "id": "2136307413867549119",
+      "created_at": "2026-12-25 11:45",
+      "created_at_raw": "2026-12-25T11:45:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们想先做哪类？我先试日常Vlog",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 17,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136307359383515479",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136307413867549119"
+    },
+    {
+      "id": "2136307359383515479",
+      "created_at": "2026-12-25 11:45",
+      "created_at_raw": "2026-12-25T11:45:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "用Muse做真人美女视频的有福了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 25,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://github.com/apimodels/muse-video-prompts"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "有福了"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "营销诱导词：有福了",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136307359383515479"
+    },
+    {
+      "id": "2136301684947144941",
+      "created_at": "2026-12-25 11:23",
+      "created_at_raw": "2026-12-25T11:23:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们最想让它盯哪类羊毛？我先盯AI会员和免费API",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 16,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136301638063399402",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136301684947144941"
+    },
+    {
+      "id": "2136301638063399402",
+      "created_at": "2026-12-25 11:22",
+      "created_at_raw": "2026-12-25T11:22:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "以后薅羊毛不用自己全网找了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 20,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://github.com/ximing545-jpg/joke-ai-tools"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136301638063399402"
+    },
+    {
+      "id": "2136300191170941309",
+      "created_at": "2026-12-25 11:17",
+      "created_at_raw": "2026-12-25T11:17:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "画风库 ... 仓库整理 ...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 9,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 2,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136300027442090225",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "回复含外链",
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136300191170941309"
+    },
+    {
+      "id": "2136300027442090225",
+      "created_at": "2026-12-25 11:16",
+      "created_at_raw": "2026-12-25T11:16:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "想用Muse做美女号的有福了，我又发现了一个宝藏画风库！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "纯文字",
+      "impression_count": 22,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "有福了"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "营销诱导词：有福了",
+        "处于短时高频连发时段",
+        "纯文字主贴",
+        "感叹号或表情偏密"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136300027442090225"
+    },
+    {
+      "id": "2136297109121106055",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 12,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136297038568448303",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "自评文案重复",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136297109121106055"
+    },
+    {
+      "id": "2136297038568448303",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "不用绑卡，每天50次免费AI模型调用...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 18,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://openrouter.ai"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "不用绑卡"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "话题标签 3 个",
+        "营销诱导词：不用绑卡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136297038568448303"
+    },
+    {
+      "id": "2136296949280309758",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 8,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136296794912936192",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "自评文案重复",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296949280309758"
+    },
+    {
+      "id": "2136296794912936192",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "🚨不用绑卡，Replit Pro免费2个月...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文/英文",
+      "media": "未注明",
+      "impression_count": 9,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://replit.com"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "不用绑卡"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "话题标签 3 个",
+        "营销诱导词：不用绑卡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296794912936192"
+    },
+    {
+      "id": "2136296720153583855",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "",
+      "text_note": "日文自评，含 2 个 GitHub 链接；原文未收录，未补写",
+      "text_is_excerpt": false,
+      "language": "日文",
+      "media": "未注明",
+      "impression_count": 4,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [
+        "github.com"
+      ],
+      "external_link_count": 2,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136296629804110023",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "回复含外链",
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136296720153583855"
+    },
+    {
+      "id": "2136296629804110023",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "1分の動画、書き出したら約91MBでした😱",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "日文/中文",
+      "media": "纯文字",
+      "impression_count": 7,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "话题标签 3 个",
+        "处于短时高频连发时段",
+        "纯文字主贴"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296629804110023"
+    },
+    {
+      "id": "2136286776801341614",
+      "created_at": "2026-12-25 10:23",
+      "created_at_raw": "2026-12-25T10:23:00+08:00",
+      "kind": "external_reply",
+      "kind_label": "外部回复",
+      "text": "@simonw The no-install, data-never-leaves-the-browser angle...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "英文",
+      "media": "未注明",
+      "impression_count": 0,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": 17772,
+      "in_reply_to_username": "simonw",
+      "flags": [
+        "0曝光外部回复，疑似回复降权",
+        "处于短时高频连发时段"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136286776801341614"
+    }
+  ],
+  "notes": [
+    "指标均为 2026-12-25 18:50（北京时间）核验值。部分正文只保留了当时记录的摘录，省略号表示原文未完整收录，没有补写。未给出的互动字段没有填 0。",
+    "健康分是本地规则分，不是 X 官方分数。"
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const SENSITIVE = ["淫荡","娇喘","调教","裸聊","色情","约炮","福利姬","擦边","做爱","黄片","nsfw","onlyfans","porn"];
+  const MARKETING = ["有福了","不用绑卡","限时抢","加微信","私信领取","点击领取","稳赚","日入","免费领取"];
+  const URL_RE = /https?:\/\/[^\s]+|(?:www\.)?(?:github\.com|fish\.audio|openrouter\.ai|replit\.com)\/[^\s]*|(?:github\.com|fish\.audio|openrouter\.ai|replit\.com)\b/gi;
+  const TAG_RE = /[#＃][^\s#＃]+/g;
+
+  const $ = (id) => document.getElementById(id);
+  const baseline = JSON.parse($("preload-data").textContent);
+  let monitorData = baseline;
+  let filter = "all";
+  let sortKey = "created_at";
+  let sortDir = -1;
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function detectLang(text) {
+    if (!text.trim()) return "—";
+    const kana = (text.match(/[\u3040-\u30ff]/g) || []).length;
+    const han = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    const latin = (text.match(/[A-Za-z]/g) || []).length;
+    const labels = [];
+    if (kana) labels.push("日文");
+    if (han) labels.push("中文");
+    if (latin && (latin >= han || !han)) labels.push("英文");
+    return labels.length ? labels.join(" / ") : "其他";
+  }
+
+  function xWeight(text) {
+    let n = 0;
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      const light = (cp <= 4351) || (cp >= 8192 && cp <= 8205) || (cp >= 8208 && cp <= 8223) || (cp >= 8242 && cp <= 8247);
+      n += light ? 1 : 2;
+    }
+    return n;
+  }
+
+  function findUrls(text) {
+    return text.match(URL_RE) || [];
+  }
+
+  function bigrams(s) {
+    const t = s.replace(/\s+/g, "").toLowerCase();
+    const set = new Set();
+    if (!t) return set;
+    if (t.length < 2) { set.add(t); return set; }
+    for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+    return set;
+  }
+
+  function jaccard(a, b) {
+    const A = bigrams(a), B = bigrams(b);
+    if (!A.size || !B.size) return 0;
+    let inter = 0;
+    A.forEach((x) => { if (B.has(x)) inter++; });
+    return inter / (A.size + B.size - inter);
+  }
+
+  function hitsIn(text, words) {
+    const low = text.toLowerCase();
+    return words.filter((w) => low.includes(w.toLowerCase()));
+  }
+
+  function highlight(text, words, urls) {
+    if (!text) return "（空）";
+    let html = escapeHtml(text);
+    const marks = [];
+    urls.forEach((u) => marks.push({ w: u, cls: "link" }));
+    words.forEach((w) => marks.push({ w: w, cls: "hit" }));
+    marks.sort((a, b) => b.w.length - a.w.length);
+    marks.forEach((m) => {
+      const safe = escapeHtml(m.w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!safe) return;
+      const re = new RegExp(safe, "gi");
+      html = html.replace(re, (found) => '<mark class="' + m.cls + '">' + found + "</mark>");
+    });
+    return html;
+  }
+
+  function setArc(circle, score, color) {
+    const r = 50;
+    const c = 2 * Math.PI * r;
+    circle.style.strokeDasharray = String(c);
+    circle.style.strokeDashoffset = String(c * (1 - score / 100));
+    circle.setAttribute("stroke", color);
+  }
+
+  function tierOf(score) {
+    if (score >= 75) return { cls: "safe", label: "安全可发", color: "#00ba7c" };
+    if (score >= 50) return { cls: "warn", label: "轻度压流风险", color: "#ffb020" };
+    return { cls: "danger", label: "高危限流预警", color: "#f4212e" };
+  }
+
+  function evaluateGuard() {
+    const main = $("mainText").value;
+    const self = $("selfText").value;
+    const prev = $("prevSelf").value;
+    const media = $("mediaType").value;
+    const hour = Number($("hourCount").value);
+    const gap = Number($("gapMin").value);
+    const repeatLink = $("repeatLink").checked;
+
+    $("charInfo").textContent = main.length + " 字 · X 计权 " + xWeight(main) + " / 280";
+    $("langInfo").textContent = "语言：" + detectLang(main);
+
+    const urls = findUrls(main);
+    const sens = hitsIn(main + "\n" + self, SENSITIVE);
+    const market = hitsIn(main + "\n" + self, MARKETING);
+    const tags = main.match(TAG_RE) || [];
+    const sim = (self.trim() && prev.trim()) ? jaccard(self, prev) : null;
+    const bangs = (main.match(/[!！]/g) || []).length;
+    const emojis = (main.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length;
+
+    let score = 100;
+    const items = [];
+
+    if (urls.length) {
+      score -= 18;
+      items.push({ level: "bad", title: "主贴直挂外链", detail: "检测到 " + urls.length + " 个外链。建议移到自评，主贴不要直接挂链接。" });
+    } else {
+      items.push({ level: "ok", title: "主贴外链", detail: "主贴没有检测到外链。" });
+    }
+
+    if (sens.length) {
+      score -= 22;
+      items.push({ level: "bad", title: "敏感 / 擦边词", detail: "命中：" + sens.join("、") + "。原文已高亮。" });
+    } else if (market.length) {
+      score -= 8;
+      items.push({ level: "warn", title: "营销诱导词", detail: "命中：" + market.join("、") + "。" });
+    } else {
+      items.push({ level: "ok", title: "敏感词与营销词", detail: "没有命中词库。" });
+    }
+    if (sens.length && market.length) {
+      score -= 4;
+      items.push({ level: "warn", title: "营销诱导词", detail: "同时命中：" + market.join("、") + "。" });
+    }
+
+    if (sim == null) {
+      items.push({ level: "ok", title: "自评重复", detail: "未同时填写本次自评和上一条自评，跳过相似度。" });
+    } else if (sim >= 0.7) {
+      score -= 20;
+      items.push({ level: "bad", title: "自评重复红牌", detail: "与上一条自评的二字组相似度为 " + Math.round(sim * 100) + "%（≥70%）。不要复制同一段话术。" });
+    } else {
+      items.push({ level: "ok", title: "自评重复", detail: "相似度 " + Math.round(sim * 100) + "%，低于 70%。" });
+    }
+
+    if (hour >= 3 || (gap >= 0 && gap < 10 && $("gapMin").value !== "")) {
+      if (hour >= 3) score -= 16;
+      if (gap < 10) score -= 12;
+      items.push({ level: "bad", title: "高频连发", detail: "最近 1 小时已发 " + (hour >= 10 ? "10+" : hour) + " 条，距上一条 " + gap + " 分钟。1 小时 ≥3 条或间隔 <10 分钟都会压流。" });
+    } else {
+      items.push({ level: "ok", title: "发帖频率", detail: "最近 1 小时 " + hour + " 条，间隔 " + gap + " 分钟。" });
+    }
+
+    if (tags.length > 2) {
+      score -= 8;
+      items.push({ level: "warn", title: "话题标签堆砌", detail: "主贴有 " + tags.length + " 个标签，超过 2 个会扣分。" });
+    } else {
+      items.push({ level: "ok", title: "话题标签", detail: "主贴标签 " + tags.length + " 个。" });
+    }
+
+    if (media === "text") {
+      score -= 4;
+      items.push({ level: "warn", title: "纯文字无媒体", detail: "纯文字更容易被划走。有图或短视频通常更稳。" });
+    } else {
+      items.push({ level: "ok", title: "媒体", detail: media === "video" ? "已选短视频。" : "已选图片。" });
+    }
+
+    if (bangs >= 3 || emojis >= 3) {
+      score -= 6;
+      items.push({ level: "warn", title: "感叹号 / 表情密度", detail: "感叹号 " + bangs + " 个，表情 " + emojis + " 个，偏密。" });
+    } else {
+      items.push({ level: "ok", title: "感叹号 / 表情", detail: "感叹号 " + bangs + " 个，表情 " + emojis + " 个。" });
+    }
+
+    if (repeatLink) {
+      score -= 10;
+      items.push({ level: "bad", title: "重复粘贴同一外链", detail: "已勾选重复外链。同一链接反复出现容易被当成引流刷屏。" });
+    }
+
+    if (xWeight(main) > 280) {
+      score -= 6;
+      items.push({ level: "warn", title: "超出 280 计权", detail: "当前计权 " + xWeight(main) + "。超长内容会变成长帖，展示方式不同。" });
+    }
+
+    score = Math.max(0, Math.min(100, score));
+    const tier = tierOf(score);
+    $("guardScore").textContent = String(score);
+    $("guardBadge").className = "badge " + tier.cls;
+    $("guardBadge").textContent = tier.label;
+    $("guardSummary").textContent = "健康分 " + score + " / 100。这是本地规则分，不是 X 官方分数。";
+    setArc($("guardArc"), score, tier.color);
+    $("checkList").innerHTML = items.map((it) => {
+      const cls = it.level === "bad" ? "bad" : it.level === "warn" ? "warnc" : "ok";
+      return '<li><b class="' + cls + '">' + escapeHtml(it.title) + '</b>' + escapeHtml(it.detail) + "</li>";
+    }).join("");
+    $("mainPreview").innerHTML = highlight(main, sens.concat(market), urls);
+    $("selfPreview").innerHTML = highlight(self, hitsIn(self, SENSITIVE.concat(MARKETING)), findUrls(self));
+  }
+
+  function purify() {
+    let main = $("mainText").value;
+    const urls = findUrls(main);
+    urls.forEach((u) => { main = main.split(u).join(" "); });
+    const tags = main.match(TAG_RE) || [];
+    if (tags.length > 2) {
+      let seen = 0;
+      main = main.replace(TAG_RE, (m) => {
+        seen += 1;
+        return seen <= 2 ? m : "";
+      });
+    }
+    main = main.replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    $("mainText").value = main;
+    if (urls.length) {
+      let self = $("selfText").value.trim();
+      const missing = urls.filter((u) => !self.includes(u));
+      if (missing.length) {
+        self = (self ? self + "\n" : "") + missing.join("\n");
+      }
+      $("selfText").value = self;
+    }
+    evaluateGuard();
+    toast(urls.length ? "已把主贴外链移到自评" : "主贴已整理");
+  }
+
+  async function copyText(text, okMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      toast(okMsg);
+    } catch (err) {
+      toast("复制失败，请手动选择文本");
+    }
+  }
+
+  function fillExample() {
+    $("mainText").value = "全网调教Muse娇喘的方法，我真试出来了！！！ https://fish.audio #AI #工具 #免费";
+    $("selfText").value = "链接都在这👇我每天整理的免费AI工具教程仓库：https://github.com/ximing545-jpg/joke-ai-tools";
+    $("prevSelf").value = "链接都在这👇我每天整理的免费AI工具教程仓库：https://github.com/ximing545-jpg/joke-ai-tools";
+    $("mediaType").value = "video";
+    $("hourCount").value = "6";
+    $("gapMin").value = "1";
+    $("repeatLink").checked = true;
+    evaluateGuard();
+  }
+
+  function clearGuard() {
+    $("mainText").value = "";
+    $("selfText").value = "";
+    $("prevSelf").value = "";
+    $("mediaType").value = "text";
+    $("hourCount").value = "0";
+    $("gapMin").value = "60";
+    $("repeatLink").checked = false;
+    evaluateGuard();
+  }
+
+  function deltaText(v) {
+    if (v == null) return "首次记录";
+    if (v > 0) return "+" + v;
+    return String(v);
+  }
+
+  function renderMonitor() {
+    const d = monitorData;
+    const acc = d.account || {};
+    const m = acc.public_metrics || {};
+    const sm = d.summary || {};
+    const pinned = acc.pinned || {};
+    const deltas = d.deltas || {};
+    const score = Number(sm.health_score || 0);
+    const tier = score >= 75 ? { cls: "safe", color: "#00ba7c", label: sm.health_label || "状态良好" }
+      : score >= 50 ? { cls: "warn", color: "#ffb020", label: sm.health_label || "轻度压流风险" }
+      : { cls: "danger", color: "#f4212e", label: sm.health_label || "高危限流预警" };
+    const pinHtml = pinned.broken
+      ? '<div class="pin">' + escapeHtml(pinned.message || ("置顶帖失效：ID " + acc.pinned_tweet_id + " 不存在")) + "</div>"
+      : '<div class="small" style="margin-top:8px">' + escapeHtml(pinned.message || "") + "</div>";
+
+    $("accountHead").innerHTML =
+      '<div class="who"><div class="avatar">' + escapeHtml((acc.name || "Y").slice(0, 1)) + '</div><div>' +
+      '<div style="font-size:20px;font-weight:800">' + escapeHtml(acc.name || "") + ' <span class="small">@' + escapeHtml(acc.username || "") + "</span></div>" +
+      '<div class="small">' + escapeHtml(acc.description || "") + "</div>" +
+      '<div class="small">ID ' + escapeHtml(acc.id || "") + " · " + (acc.verified ? "Blue 认证" : "未认证") + " · 创建于 " + escapeHtml(acc.created_at || "") + "</div>" +
+      pinHtml +
+      '<div class="small">快照时间 ' + escapeHtml(d.captured_at || d.generated_at || "") + "</div>" +
+      "</div></div>" +
+      '<div class="scorebox"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#243444" stroke-width="10"></circle>' +
+      '<circle id="monArc" cx="60" cy="60" r="50" fill="none" stroke="' + tier.color + '" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>' +
+      '<text x="60" y="66" text-anchor="middle" fill="#e7eef6" font-size="26" font-weight="800">' + score + "</text></svg>" +
+      '<div><div class="badge ' + tier.cls + '">' + escapeHtml(tier.label) + '</div><p class="hint">账号健康分 ' + score + " / 100</p></div></div>";
+    const arc = $("monArc");
+    if (arc) setArc(arc, score, tier.color);
+
+    const ratio = sm.main_post_external_url_ratio;
+    const ratioTxt = ratio == null ? "—" : Math.round(ratio * 100) + "%";
+    const cards = [
+      ["粉丝数", m.followers_count, "变化 " + deltaText(deltas.followers_count) + " · 关注 " + (m.following_count ?? "—") + " · 帖子 " + (m.tweet_count ?? "—")],
+      ["近" + (sm.posts_analyzed || 0) + "帖平均曝光", sm.avg_impressions, "曝光合计 " + (sm.impression_sum ?? "—")],
+      ["0 曝光回复告警", sm.zero_impression_external_replies, "外部回复曝光为 0 的条数"],
+      ["主贴外链占比", ratioTxt, (sm.main_posts_with_external_url ?? "—") + " / " + (sm.main_posts ?? "—") + " 条主贴"],
+      ["短时高频连发", sm.burst_label || "无", "5 分钟内 ≥2 条，或 60 分钟内 ≥3 条"],
+      ["自评重复次数", sm.duplicate_self_reply_pairs, "相似度 ≥75% 的自评组数"]
+    ];
+    $("kpis").innerHTML = cards.map((c) =>
+      '<div class="kpi"><div class="k">' + escapeHtml(c[0]) + '</div><div class="v">' + escapeHtml(c[1] == null ? "—" : c[1]) + '</div><div class="s">' + escapeHtml(c[2]) + "</div></div>"
+    ).join("");
+
+    const posts = (d.posts || []).slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    const maxImp = Math.max(1, ...posts.map((p) => Number(p.impression_count || 0)));
+    $("chart").innerHTML = posts.map((p) => {
+      const imp = Number(p.impression_count || 0);
+      const h = Math.max(4, Math.round((imp / maxImp) * 150));
+      const risk = p.risk === "high" ? "high" : p.risk === "medium" ? "medium" : "clean";
+      const t = String(p.created_at || "").slice(11, 16);
+      return '<div class="barcol" title="' + escapeHtml((p.kind_label || "") + " " + imp + " 曝光") + '"><div class="barval">' + imp + '</div><div class="bar ' + risk + '" style="height:' + h + 'px"></div><div class="barlab">' + escapeHtml(t) + "</div></div>";
+    }).join("");
+
+    $("alerts").innerHTML = (d.alerts || []).map((a) =>
+      '<div class="alert ' + escapeHtml(a.level || "") + '"><h3>' + escapeHtml(a.title || "") + "</h3><p>" + escapeHtml(a.detail || "") + '</p><p class="act">处理：' + escapeHtml(a.action || "") + "</p></div>"
+    ).join("") || '<p class="hint">没有告警。</p>';
+
+    renderTable();
+    if (acc.username) $("handleBox").value = acc.username;
+  }
+
+  function renderTable() {
+    let rows = (monitorData.posts || []).slice();
+    if (filter === "alert") rows = rows.filter((p) => p.risk === "high" || p.risk === "medium");
+    if (filter === "main") rows = rows.filter((p) => p.kind === "main");
+    if (filter === "reply") rows = rows.filter((p) => p.kind !== "main");
+    rows.sort((a, b) => {
+      const av = a[sortKey], bv = b[sortKey];
+      if (typeof av === "number" || typeof bv === "number") return ((av || 0) - (bv || 0)) * sortDir;
+      return String(av || "").localeCompare(String(bv || "")) * sortDir;
+    });
+    $("postBody").innerHTML = rows.map((p) => {
+      const text = p.text || p.text_note || "";
+      const flags = (p.flags || []).join("；") || "—";
+      const href = p.url || ("https://x.com/i/status/" + p.id);
+      return "<tr><td>" + escapeHtml(p.created_at || "") + "</td><td>" + escapeHtml(p.kind_label || "") + "</td><td>" + escapeHtml(p.impression_count ?? "—") + "</td><td>" + escapeHtml(p.like_count ?? "—") + "</td><td>" + escapeHtml(p.media || "") + '</td><td class="text">' + escapeHtml(text) + "</td><td>" + escapeHtml(flags) + '</td><td><a href="' + escapeHtml(href) + '" target="_blank" rel="noopener">打开</a></td></tr>';
+    }).join("");
+  }
+
+  function applyImported(obj) {
+    if (!obj || obj.schema !== "joke-x-guard/v1" || !obj.account || !Array.isArray(obj.posts)) {
+      throw new Error("这不是 x_monitor.py 生成的 x_monitor_data.json");
+    }
+    monitorData = obj;
+    renderMonitor();
+    $("importStatus").textContent = "已导入：" + ((obj.account && obj.account.username) || "") + " · " + (obj.captured_at || obj.generated_at || "");
+  }
+
+  function readFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        applyImported(JSON.parse(String(reader.result)));
+        toast("导入成功");
+      } catch (err) {
+        toast(err.message || "JSON 无法解析");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function handle() {
+    return ($("handleBox").value || "JokeAIPromaf").trim().replace(/^@/, "");
+  }
+  function openUrl(url) { window.open(url, "_blank", "noopener"); }
+
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.tab));
+    });
+  });
+
+  ["mainText","selfText","prevSelf","mediaType","hourCount","gapMin","repeatLink"].forEach((id) => {
+    $(id).addEventListener("input", evaluateGuard);
+    $(id).addEventListener("change", evaluateGuard);
+  });
+  $("purifyBtn").addEventListener("click", purify);
+  $("copyMain").addEventListener("click", () => copyText($("mainText").value, "主贴已复制"));
+  $("copySelf").addEventListener("click", () => copyText($("selfText").value, "自评已复制"));
+  $("exampleBtn").addEventListener("click", fillExample);
+  $("clearBtn").addEventListener("click", clearGuard);
+
+  $("importBtn").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", (e) => { if (e.target.files[0]) readFile(e.target.files[0]); });
+  $("resetData").addEventListener("click", () => {
+    monitorData = baseline;
+    renderMonitor();
+    $("importStatus").textContent = "当前：内置 2026-12-25 18:50（北京时间）核验基线";
+  });
+  const dz = $("dropZone");
+  ["dragenter","dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave","drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+
+  $("filters").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    filter = btn.dataset.filter;
+    document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b === btn));
+    renderTable();
+  });
+  document.querySelectorAll("th[data-sort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = 1; }
+      renderTable();
+    });
+  });
+
+  $("openSearch").addEventListener("click", () => openUrl("https://x.com/search?q=" + encodeURIComponent("from:" + handle()) + "&f=live"));
+  $("openProfile").addEventListener("click", () => openUrl("https://x.com/" + encodeURIComponent(handle())));
+  $("openReplies").addEventListener("click", () => openUrl("https://x.com/" + encodeURIComponent(handle()) + "/with_replies"));
+  $("openReplySearch").addEventListener("click", () => openUrl("https://x.com/search?q=" + encodeURIComponent("from:" + handle() + " filter:replies") + "&f=live"));
+
+  evaluateGuard();
+  renderMonitor();
+})();
+</script>
+</body>
+</html>

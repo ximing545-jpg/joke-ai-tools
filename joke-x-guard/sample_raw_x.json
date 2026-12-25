@@ -1,0 +1,206 @@
+{
+  "snapshot_meta": {
+    "captured_at": "2026-12-25T18:50:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "source": "verified live baseline for @JokeAIPromaf",
+    "note": "指标均为 2026-12-25 18:50（北京时间）核验值。部分正文只保留了当时记录的摘录，省略号表示原文未完整收录，没有补写。未给出的互动字段没有填 0。"
+  },
+  "user": {
+    "data": {
+      "id": "2125107653764661248",
+      "name": "Yuna",
+      "username": "JokeAIPromaf",
+      "created_at": "2026-11-24",
+      "description": "🧪 每天实测免费AI工具｜生图·视频·代码",
+      "verified": true,
+      "verified_type": "blue",
+      "pinned_tweet_id": "2133240581077999947",
+      "public_metrics": {
+        "followers_count": 40,
+        "following_count": 37,
+        "tweet_count": 271,
+        "media_count": 23,
+        "like_count": 78
+      }
+    }
+  },
+  "pinned_lookup": {
+    "errors": [
+      {
+        "detail": "Could not find tweet with pinned_tweet_id: [2133240581077999947].",
+        "parameter": "pinned_tweet_id",
+        "resource_id": "2133240581077999947",
+        "resource_type": "tweet",
+        "title": "Not Found Error",
+        "type": "https://api.x.com/2/problems/resource-not-found",
+        "value": "2133240581077999947"
+      }
+    ]
+  },
+  "tweets": {
+    "data": [
+      {
+        "id": "2136316031618453608",
+        "text": "你们听这个音色行不行？我试了3个，这个最淫荡😳",
+        "created_at": "2026-12-25T12:20:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136315942288364025",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136315942288364025"}],
+        "public_metrics": {"impression_count": 27, "like_count": 0, "bookmark_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": true}
+      },
+      {
+        "id": "2136315942288364025",
+        "text": "全网调教Muse娇喘的方法，我真试出来了！！！...",
+        "created_at": "2026-12-25T12:19:00+08:00",
+        "author_id": "2125107653764661248",
+        "attachments": {"media_keys": ["video_2136315942288364025"]},
+        "entities": {"urls": [{"expanded_url": "https://fish.audio", "display_url": "fish.audio"}]},
+        "public_metrics": {"impression_count": 35, "like_count": 0, "bookmark_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "media": "video", "text_complete": false, "text_is_excerpt": true}
+      },
+      {
+        "id": "2136307413867549119",
+        "text": "你们想先做哪类？我先试日常Vlog",
+        "created_at": "2026-12-25T11:45:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136307359383515479",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136307359383515479"}],
+        "public_metrics": {"impression_count": 17, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": true}
+      },
+      {
+        "id": "2136307359383515479",
+        "text": "用Muse做真人美女视频的有福了！！！...",
+        "created_at": "2026-12-25T11:45:00+08:00",
+        "author_id": "2125107653764661248",
+        "attachments": {"media_keys": ["video_2136307359383515479"]},
+        "entities": {"urls": [{"expanded_url": "https://github.com/apimodels/muse-video-prompts", "display_url": "github.com/apimodels/muse-video-prompts"}]},
+        "public_metrics": {"impression_count": 25, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "media": "video", "text_complete": false, "text_is_excerpt": true}
+      },
+      {
+        "id": "2136301684947144941",
+        "text": "你们最想让它盯哪类羊毛？我先盯AI会员和免费API",
+        "created_at": "2026-12-25T11:23:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136301638063399402",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136301638063399402"}],
+        "public_metrics": {"impression_count": 16, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": true}
+      },
+      {
+        "id": "2136301638063399402",
+        "text": "以后薅羊毛不用自己全网找了！！！...",
+        "created_at": "2026-12-25T11:22:00+08:00",
+        "author_id": "2125107653764661248",
+        "attachments": {"media_keys": ["video_2136301638063399402"]},
+        "entities": {"urls": [{"expanded_url": "https://github.com/ximing545-jpg/joke-ai-tools", "display_url": "github.com/ximing545-jpg/joke-ai-tools"}]},
+        "public_metrics": {"impression_count": 20, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "media": "video", "text_complete": false, "text_is_excerpt": true}
+      },
+      {
+        "id": "2136300191170941309",
+        "text": "画风库 ... 仓库整理 ...",
+        "created_at": "2026-12-25T11:17:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136300027442090225",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136300027442090225"}],
+        "public_metrics": {"impression_count": 9, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": false, "text_is_excerpt": true, "external_link_count": 2}
+      },
+      {
+        "id": "2136300027442090225",
+        "text": "想用Muse做美女号的有福了，我又发现了一个宝藏画风库！！！...",
+        "created_at": "2026-12-25T11:16:00+08:00",
+        "author_id": "2125107653764661248",
+        "public_metrics": {"impression_count": 22, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "media": "text", "text_complete": false, "text_is_excerpt": true}
+      },
+      {
+        "id": "2136297109121106055",
+        "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+        "created_at": "2026-12-25T11:04:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136297038568448303",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136297038568448303"}],
+        "public_metrics": {"impression_count": 12, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": false, "text_is_excerpt": true, "known_exact_duplicate_group": "repo-link-reply"}
+      },
+      {
+        "id": "2136297038568448303",
+        "text": "不用绑卡，每天50次免费AI模型调用...",
+        "created_at": "2026-12-25T11:04:00+08:00",
+        "author_id": "2125107653764661248",
+        "entities": {"urls": [{"expanded_url": "https://openrouter.ai", "display_url": "openrouter.ai"}]},
+        "public_metrics": {"impression_count": 18, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "hashtag_count": 3, "text_complete": false, "text_is_excerpt": true, "hashtag_note": "记录为 3 个话题标签，标签原文未收录"}
+      },
+      {
+        "id": "2136296949280309758",
+        "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+        "created_at": "2026-12-25T11:04:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136296794912936192",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136296794912936192"}],
+        "public_metrics": {"impression_count": 8, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": false, "text_is_excerpt": true, "known_exact_duplicate_group": "repo-link-reply"}
+      },
+      {
+        "id": "2136296794912936192",
+        "text": "🚨不用绑卡，Replit Pro免费2个月...",
+        "created_at": "2026-12-25T11:03:00+08:00",
+        "author_id": "2125107653764661248",
+        "entities": {"urls": [{"expanded_url": "https://replit.com", "display_url": "replit.com"}]},
+        "public_metrics": {"impression_count": 9, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "hashtag_count": 3, "text_complete": false, "text_is_excerpt": true, "hashtag_note": "记录为 3 个话题标签，标签原文未收录"}
+      },
+      {
+        "id": "2136296720153583855",
+        "text": "",
+        "created_at": "2026-12-25T11:03:00+08:00",
+        "author_id": "2125107653764661248",
+        "lang": "ja",
+        "in_reply_to_user_id": "2125107653764661248",
+        "conversation_id": "2136296629804110023",
+        "referenced_tweets": [{"type": "replied_to", "id": "2136296629804110023"}],
+        "public_metrics": {"impression_count": 4, "like_count": 0},
+        "joke_guard": {"kind": "self_reply", "text_complete": false, "text_note": "日文自评，含 2 个 GitHub 链接；原文未收录，未补写", "external_link_count": 2, "external_hosts": ["github.com"]}
+      },
+      {
+        "id": "2136296629804110023",
+        "text": "1分の動画、書き出したら約91MBでした😱",
+        "created_at": "2026-12-25T11:03:00+08:00",
+        "author_id": "2125107653764661248",
+        "lang": "ja",
+        "public_metrics": {"impression_count": 7, "like_count": 0, "reply_count": 1},
+        "joke_guard": {"kind": "main", "media": "text", "note_tweet": true, "hashtag_count": 3, "text_complete": true, "hashtag_note": "记录为 3 个话题标签，标签原文未收录"}
+      },
+      {
+        "id": "2136286776801341614",
+        "text": "@simonw The no-install, data-never-leaves-the-browser angle...",
+        "created_at": "2026-12-25T10:23:00+08:00",
+        "author_id": "2125107653764661248",
+        "in_reply_to_username": "simonw",
+        "public_metrics": {"impression_count": 0, "like_count": 0},
+        "joke_guard": {"kind": "external_reply", "reply_target": "external", "parent_impressions": 17772, "text_complete": false, "text_is_excerpt": true}
+      }
+    ],
+    "includes": {
+      "users": [
+        {"id": "2125107653764661248", "name": "Yuna", "username": "JokeAIPromaf"}
+      ],
+      "media": [
+        {"media_key": "video_2136315942288364025", "type": "video"},
+        {"media_key": "video_2136307359383515479", "type": "video"},
+        {"media_key": "video_2136301638063399402", "type": "video"}
+      ]
+    }
+  }
+}

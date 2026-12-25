@@ -1,0 +1,775 @@
+{
+  "schema": "joke-x-guard/v1",
+  "generated_at": "2026-12-25T18:56:38+08:00",
+  "captured_at": "2026-12-25T18:50:00+08:00",
+  "source": "offline:sample_raw_x.json",
+  "account": {
+    "id": "2125107653764661248",
+    "name": "Yuna",
+    "username": "JokeAIPromaf",
+    "verified": true,
+    "verified_type": "blue",
+    "created_at": "2026-11-24",
+    "description": "🧪 每天实测免费AI工具｜生图·视频·代码",
+    "pinned_tweet_id": "2133240581077999947",
+    "pinned": {
+      "pinned_tweet_id": "2133240581077999947",
+      "status": "not_found",
+      "broken": true,
+      "message": "置顶帖失效：ID 2133240581077999947 不存在"
+    },
+    "public_metrics": {
+      "followers_count": 40,
+      "following_count": 37,
+      "tweet_count": 271,
+      "media_count": 23,
+      "like_count": 78
+    }
+  },
+  "deltas": {
+    "followers_count": null,
+    "following_count": null,
+    "tweet_count": null,
+    "compared_with": null,
+    "note": "首次快照，没有上一份历史可比"
+  },
+  "summary": {
+    "health_score": 12,
+    "health_label": "高危限流预警",
+    "health_tier": "danger",
+    "posts_analyzed": 15,
+    "avg_impressions": 15.27,
+    "impression_sum": 229,
+    "zero_impression_external_replies": 1,
+    "main_posts": 7,
+    "main_posts_with_external_url": 5,
+    "main_post_external_url_ratio": 0.7143,
+    "burst_windows": [
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 10:23",
+        "end": "2026-12-25 11:23",
+        "count": 11,
+        "post_ids": [
+          "2136286776801341614",
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758",
+          "2136300027442090225",
+          "2136300191170941309",
+          "2136301638063399402",
+          "2136301684947144941"
+        ]
+      },
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 11:03",
+        "end": "2026-12-25 11:45",
+        "count": 12,
+        "post_ids": [
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758",
+          "2136300027442090225",
+          "2136300191170941309",
+          "2136301638063399402",
+          "2136301684947144941",
+          "2136307413867549119",
+          "2136307359383515479"
+        ]
+      },
+      {
+        "rule": "60分钟内≥3条",
+        "start": "2026-12-25 11:22",
+        "end": "2026-12-25 12:20",
+        "count": 6,
+        "post_ids": [
+          "2136301638063399402",
+          "2136301684947144941",
+          "2136307413867549119",
+          "2136307359383515479",
+          "2136315942288364025",
+          "2136316031618453608"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:03",
+        "end": "2026-12-25 11:04",
+        "count": 6,
+        "post_ids": [
+          "2136296794912936192",
+          "2136296720153583855",
+          "2136296629804110023",
+          "2136297109121106055",
+          "2136297038568448303",
+          "2136296949280309758"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:16",
+        "end": "2026-12-25 11:17",
+        "count": 2,
+        "post_ids": [
+          "2136300027442090225",
+          "2136300191170941309"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:17",
+        "end": "2026-12-25 11:22",
+        "count": 2,
+        "post_ids": [
+          "2136300191170941309",
+          "2136301638063399402"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:22",
+        "end": "2026-12-25 11:23",
+        "count": 2,
+        "post_ids": [
+          "2136301638063399402",
+          "2136301684947144941"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 11:45",
+        "end": "2026-12-25 11:45",
+        "count": 2,
+        "post_ids": [
+          "2136307413867549119",
+          "2136307359383515479"
+        ]
+      },
+      {
+        "rule": "5分钟内≥2条",
+        "start": "2026-12-25 12:19",
+        "end": "2026-12-25 12:20",
+        "count": 2,
+        "post_ids": [
+          "2136315942288364025",
+          "2136316031618453608"
+        ]
+      }
+    ],
+    "burst_label": "11:03–11:04 · 6 条",
+    "duplicate_self_reply_pairs": 1,
+    "duplicate_self_reply_posts": 2,
+    "duplicate_pairs": [
+      {
+        "a": "2136297109121106055",
+        "b": "2136296949280309758",
+        "similarity": 1.0,
+        "text": "链接都在这👇我每天整理的免费AI工具教程仓库：..."
+      }
+    ],
+    "hashtag_stuffing_posts": 3,
+    "sensitive_posts": 2,
+    "pinned_broken": true,
+    "deductions": [
+      {
+        "points": 8,
+        "reason": "置顶帖失效"
+      },
+      {
+        "points": 20,
+        "reason": "1 条外部回复曝光为 0"
+      },
+      {
+        "points": 12,
+        "reason": "60 分钟内连发 ≥3 条"
+      },
+      {
+        "points": 5,
+        "reason": "5 分钟内连发 ≥2 条"
+      },
+      {
+        "points": 10,
+        "reason": "自评文案重复"
+      },
+      {
+        "points": 10,
+        "reason": "主贴外链占比 ≥50%"
+      },
+      {
+        "points": 6,
+        "reason": "3 条话题标签超过 2 个"
+      },
+      {
+        "points": 12,
+        "reason": "2 条命中敏感/擦边词"
+      },
+      {
+        "points": 5,
+        "reason": "近帖平均曝光低于 50"
+      }
+    ]
+  },
+  "alerts": [
+    {
+      "level": "high",
+      "title": "外部回复 0 曝光",
+      "detail": "回复 2136286776801341614 曝光为 0，对方原帖曝光 17772。这是典型的回复降权信号。",
+      "action": "先停掉对外回复 12–24 小时，不要连续在大号评论区贴相似句式。恢复后每条回复写具体观点，避免链接和重复话术。"
+    },
+    {
+      "level": "high",
+      "title": "短时高频连发",
+      "detail": "最密时段 11:03–11:04 共 6 条（5分钟内≥2条）；11:03–11:45 共 12 条（60分钟内≥3条）。",
+      "action": "停发 12–24 小时降频。之后主贴至少间隔 30 分钟，1 小时内不要超过 2 条。"
+    },
+    {
+      "level": "high",
+      "title": "自评重复话术",
+      "detail": "发现 1 组相似度 ≥75% 的自评。重复粘贴同一段仓库链接话术，容易被判刷屏。",
+      "action": "清理重复自评话术。每条自评改写成和主贴相关的一句补充，不要复制上一条。"
+    },
+    {
+      "level": "medium",
+      "title": "主贴直挂外链",
+      "detail": "7 条主贴里有 5 条带外链，占比 71%。",
+      "action": "主贴去外链。链接放到自己的第一条评论，主贴只留内容和媒体。"
+    },
+    {
+      "level": "high",
+      "title": "敏感/擦边词",
+      "detail": "命中：娇喘、淫荡、调教。这类词容易触发内容降权。",
+      "action": "删掉或改写含擦边词的帖和自评，后续标题不要用性暗示词博点击。"
+    },
+    {
+      "level": "medium",
+      "title": "话题标签堆砌",
+      "detail": "3 条帖子的话题标签超过 2 个。",
+      "action": "每条最多保留 1–2 个真正相关的标签，其余删掉。"
+    },
+    {
+      "level": "medium",
+      "title": "置顶帖失效",
+      "detail": "置顶帖失效：ID 2133240581077999947 不存在。主页置顶指向已删除或不存在的帖。",
+      "action": "到主页取消失效置顶，改置顶一条仍然存在、表现正常的帖子。"
+    },
+    {
+      "level": "medium",
+      "title": "近期曝光",
+      "detail": "纳入统计的 15 条平均曝光 15.27。",
+      "action": "先处理上面的降权因素，再观察后续新帖曝光是否回到正常区间。"
+    }
+  ],
+  "posts": [
+    {
+      "id": "2136316031618453608",
+      "created_at": "2026-12-25 12:20",
+      "created_at_raw": "2026-12-25T12:20:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们听这个音色行不行？我试了3个，这个最淫荡😳",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 27,
+      "like_count": 0,
+      "bookmark_count": 0,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [
+        "淫荡"
+      ],
+      "marketing_hits": [],
+      "reply_to": "2136315942288364025",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "敏感/擦边词：淫荡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136316031618453608"
+    },
+    {
+      "id": "2136315942288364025",
+      "created_at": "2026-12-25 12:19",
+      "created_at_raw": "2026-12-25T12:19:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "全网调教Muse娇喘的方法，我真试出来了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 35,
+      "like_count": 0,
+      "bookmark_count": 0,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://fish.audio"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [
+        "娇喘",
+        "调教"
+      ],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "敏感/擦边词：娇喘、调教",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136315942288364025"
+    },
+    {
+      "id": "2136307413867549119",
+      "created_at": "2026-12-25 11:45",
+      "created_at_raw": "2026-12-25T11:45:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们想先做哪类？我先试日常Vlog",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 17,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136307359383515479",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136307413867549119"
+    },
+    {
+      "id": "2136307359383515479",
+      "created_at": "2026-12-25 11:45",
+      "created_at_raw": "2026-12-25T11:45:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "用Muse做真人美女视频的有福了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 25,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://github.com/apimodels/muse-video-prompts"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "有福了"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "营销诱导词：有福了",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136307359383515479"
+    },
+    {
+      "id": "2136301684947144941",
+      "created_at": "2026-12-25 11:23",
+      "created_at_raw": "2026-12-25T11:23:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "你们最想让它盯哪类羊毛？我先盯AI会员和免费API",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 16,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136301638063399402",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136301684947144941"
+    },
+    {
+      "id": "2136301638063399402",
+      "created_at": "2026-12-25 11:22",
+      "created_at_raw": "2026-12-25T11:22:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "以后薅羊毛不用自己全网找了！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "短视频",
+      "impression_count": 20,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://github.com/ximing545-jpg/joke-ai-tools"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "处于短时高频连发时段",
+        "感叹号或表情偏密"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136301638063399402"
+    },
+    {
+      "id": "2136300191170941309",
+      "created_at": "2026-12-25 11:17",
+      "created_at_raw": "2026-12-25T11:17:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "画风库 ... 仓库整理 ...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 9,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 2,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136300027442090225",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "回复含外链",
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136300191170941309"
+    },
+    {
+      "id": "2136300027442090225",
+      "created_at": "2026-12-25 11:16",
+      "created_at_raw": "2026-12-25T11:16:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "想用Muse做美女号的有福了，我又发现了一个宝藏画风库！！！...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "纯文字",
+      "impression_count": 22,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "有福了"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "营销诱导词：有福了",
+        "处于短时高频连发时段",
+        "纯文字主贴",
+        "感叹号或表情偏密"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136300027442090225"
+    },
+    {
+      "id": "2136297109121106055",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 12,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136297038568448303",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "自评文案重复",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136297109121106055"
+    },
+    {
+      "id": "2136297038568448303",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "不用绑卡，每天50次免费AI模型调用...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 18,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://openrouter.ai"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "不用绑卡"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "话题标签 3 个",
+        "营销诱导词：不用绑卡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136297038568448303"
+    },
+    {
+      "id": "2136296949280309758",
+      "created_at": "2026-12-25 11:04",
+      "created_at_raw": "2026-12-25T11:04:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "链接都在这👇我每天整理的免费AI工具教程仓库：...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文",
+      "media": "未注明",
+      "impression_count": 8,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136296794912936192",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "自评文案重复",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296949280309758"
+    },
+    {
+      "id": "2136296794912936192",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "🚨不用绑卡，Replit Pro免费2个月...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "中文/英文",
+      "media": "未注明",
+      "impression_count": 9,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [
+        "https://replit.com"
+      ],
+      "external_link_count": 1,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [
+        "不用绑卡"
+      ],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "主贴含外链",
+        "话题标签 3 个",
+        "营销诱导词：不用绑卡",
+        "处于短时高频连发时段"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296794912936192"
+    },
+    {
+      "id": "2136296720153583855",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "self_reply",
+      "kind_label": "自评",
+      "text": "",
+      "text_note": "日文自评，含 2 个 GitHub 链接；原文未收录，未补写",
+      "text_is_excerpt": false,
+      "language": "日文",
+      "media": "未注明",
+      "impression_count": 4,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [
+        "github.com"
+      ],
+      "external_link_count": 2,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": "2136296629804110023",
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "回复含外链",
+        "处于短时高频连发时段"
+      ],
+      "risk": "low",
+      "url": "https://x.com/JokeAIPromaf/status/2136296720153583855"
+    },
+    {
+      "id": "2136296629804110023",
+      "created_at": "2026-12-25 11:03",
+      "created_at_raw": "2026-12-25T11:03:00+08:00",
+      "kind": "main",
+      "kind_label": "主贴",
+      "text": "1分の動画、書き出したら約91MBでした😱",
+      "text_note": null,
+      "text_is_excerpt": false,
+      "language": "日文/中文",
+      "media": "纯文字",
+      "impression_count": 7,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": 1,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 3,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": null,
+      "in_reply_to_username": null,
+      "flags": [
+        "话题标签 3 个",
+        "处于短时高频连发时段",
+        "纯文字主贴"
+      ],
+      "risk": "medium",
+      "url": "https://x.com/JokeAIPromaf/status/2136296629804110023"
+    },
+    {
+      "id": "2136286776801341614",
+      "created_at": "2026-12-25 10:23",
+      "created_at_raw": "2026-12-25T10:23:00+08:00",
+      "kind": "external_reply",
+      "kind_label": "外部回复",
+      "text": "@simonw The no-install, data-never-leaves-the-browser angle...",
+      "text_note": null,
+      "text_is_excerpt": true,
+      "language": "英文",
+      "media": "未注明",
+      "impression_count": 0,
+      "like_count": 0,
+      "bookmark_count": null,
+      "reply_count": null,
+      "retweet_count": null,
+      "external_urls": [],
+      "external_link_count": 0,
+      "hashtag_count": 0,
+      "sensitive_hits": [],
+      "marketing_hits": [],
+      "reply_to": null,
+      "parent_impressions": 17772,
+      "in_reply_to_username": "simonw",
+      "flags": [
+        "0曝光外部回复，疑似回复降权",
+        "处于短时高频连发时段"
+      ],
+      "risk": "high",
+      "url": "https://x.com/JokeAIPromaf/status/2136286776801341614"
+    }
+  ],
+  "notes": [
+    "指标均为 2026-12-25 18:50（北京时间）核验值。部分正文只保留了当时记录的摘录，省略号表示原文未完整收录，没有补写。未给出的互动字段没有填 0。",
+    "健康分是本地规则分，不是 X 官方分数。"
+  ]
+}
