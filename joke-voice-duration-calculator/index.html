@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke ナレーション時間計算ツール</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;line-height:1.7}textarea{width:100%;height:180px;font-size:16px}select,button{font-size:16px;padding:8px 12px;margin:8px 8px 8px 0}.result{background:#f4f6f8;border-radius:12px;padding:16px;white-space:pre-wrap}</style></head>
+<body><h1>Joke ナレーション時間計算ツール</h1>
+<p>台本を貼るだけで、読み上げ時間の目安を計算します。登録不要・カード不要・インストール不要。入力はブラウザの外に送信されません。</p>
+<textarea id="script" placeholder="ここにナレーション原稿を貼ってください"></textarea><br>
+<label>話す速さ <select id="speed"><option value="240">ゆっくり（240字/分）</option><option value="320" selected>普通（320字/分）</option><option value="400">早口（400字/分）</option></select></label>
+<button id="calc">計算する</button><button id="copy">結果をコピー</button>
+<div class="result" id="out">原稿を入れて「計算する」を押してください。</div>
+<script>
+function calculate(text,speed){
+  const clean=text.replace(/\s/g,'');
+  const chars=[...clean].length;
+  const commas=(clean.match(/[、,]/g)||[]).length;
+  const periods=(clean.match(/[。．.!！?？]/g)||[]).length;
+  const pause=commas*0.3+periods*0.6;
+  const seconds=chars/speed*60+pause;
+  return {chars,commas,periods,pause,seconds};
+}
+function fmt(s){const m=Math.floor(s/60),r=Math.round(s-m*60);return m>0?m+'分'+r+'秒':'約'+r+'秒';}
+let last='';
+function run(){
+  const speed=+document.getElementById('speed').value;
+  const r=calculate(document.getElementById('script').value,speed);
+  last='文字数（空白除く）：'+r.chars+'字\n速さ：'+speed+'字/分\n句読点の間：約'+r.pause.toFixed(1)+'秒（、'+r.commas+'個／。'+r.periods+'個）\n読み上げ時間の目安：'+fmt(r.seconds)+'（約'+r.seconds.toFixed(1)+'秒）';
+  document.getElementById('out').textContent=last;
+}
+document.getElementById('calc').onclick=run;
+document.getElementById('script').oninput=run;
+document.getElementById('speed').onchange=run;
+document.getElementById('copy').onclick=async()=>{if(last)await navigator.clipboard.writeText(last);};
+</script></body></html>
