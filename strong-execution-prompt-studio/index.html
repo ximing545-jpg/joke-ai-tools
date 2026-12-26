@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 反官腔 / 强执行提示词工坊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141210'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' font-family='Georgia,serif' fill='%23f3efe6'%3E直%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f3efe6;
+  --bg2: #fffdf8;
+  --ink: #141210;
+  --muted: #5a554c;
+  --line: #d8d0c2;
+  --card: #fffdf8;
+  --accent: #c4122f;
+  --accent-ink: #fff;
+  --good: #0b6b3a;
+  --good-bg: #e5f6ec;
+  --bad: #9b1c1c;
+  --bad-bg: #fdecec;
+  --chip: #ece6da;
+  --shadow: 0 18px 40px rgba(20, 18, 16, .08);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --sans: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", "Cascadia Code", "Sarasa Mono SC", Consolas, monospace;
+}
+html[data-theme="dark"] {
+  --bg: #12110f;
+  --bg2: #1b1916;
+  --ink: #f4efe6;
+  --muted: #b3aa9c;
+  --line: #3a342c;
+  --card: #1b1916;
+  --accent: #ff4d67;
+  --accent-ink: #14080a;
+  --good: #6ee7a8;
+  --good-bg: #143024;
+  --bad: #ff8b8b;
+  --bad-bg: #3a1717;
+  --chip: #2a261f;
+  --shadow: 0 18px 40px rgba(0, 0, 0, .35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 18px 72px; }
+.top {
+  display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+  padding-bottom: 18px; border-bottom: 2px solid var(--ink); margin-bottom: 22px;
+}
+.kicker {
+  display: inline-block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+  font-weight: 800; color: var(--accent); margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--serif); font-size: clamp(28px, 4.4vw, 48px); line-height: 1.08;
+  margin: 0 0 10px; letter-spacing: -.02em;
+}
+.lead { margin: 0; max-width: 46rem; color: var(--muted); font-size: 16px; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn {
+  border: 1.5px solid var(--ink); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 700;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; }
+.layout { display: grid; grid-template-columns: 1.02fr .98fr; gap: 18px; }
+.card {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 16px 16px 18px; box-shadow: var(--shadow);
+}
+.card h2 {
+  font-family: var(--serif); font-size: 22px; margin: 0 0 12px; letter-spacing: -.02em;
+}
+.block { margin-top: 16px; }
+.block:first-child { margin-top: 0; }
+.label {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.hint { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1.5px solid var(--line); background: var(--chip); color: var(--ink);
+  border-radius: 999px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: 14px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink); color: var(--bg); border-color: var(--ink);
+}
+.switch {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.switch:first-of-type { border-top: 0; padding-top: 0; }
+.switch b { display: block; font-size: 14px; }
+.switch span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.toggle {
+  width: 48px; height: 28px; border-radius: 999px; border: 1.5px solid var(--ink);
+  background: var(--chip); position: relative; cursor: pointer; flex: none;
+}
+.toggle::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--ink); transition: transform .16s ease;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.toggle[aria-pressed="true"]::after { transform: translateX(20px); background: #fff; }
+textarea, input[type="text"] {
+  width: 100%; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; outline: none;
+}
+textarea { min-height: 84px; resize: vertical; }
+textarea:focus, input:focus { border-color: var(--ink); }
+.ban-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.ban-row input { flex: 1; }
+.ban-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ban {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--bad-bg); color: var(--bad);
+  border: 1px solid transparent; border-radius: 999px; padding: 4px 8px 4px 10px; font-size: 13px; font-weight: 700;
+}
+.ban button {
+  border: 0; background: transparent; color: inherit; cursor: pointer; font-weight: 900; padding: 0 2px;
+}
+.prompt {
+  white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 14px; min-height: 280px; max-height: 640px; overflow: auto;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.65; margin: 0;
+}
+.meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; margin: 8px 0 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.pane { border-radius: 16px; padding: 14px; border: 1.5px solid var(--ink); min-height: 220px; }
+.pane.before { background: var(--bad-bg); }
+.pane.after { background: var(--good-bg); }
+.pane h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.pane.before h3 { color: var(--bad); }
+.pane.after h3 { color: var(--good); }
+.pane .who { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.pane pre {
+  margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--sans);
+  font-size: 14px; line-height: 1.6;
+}
+.preset-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.preset-load { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 8px; }
+select {
+  width: 100%; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px;
+}
+.toast {
+  position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease; z-index: 20;
+}
+.toast.show { opacity: 1; }
+.note {
+  margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.7;
+  border-top: 1px solid var(--line); padding-top: 12px;
+}
+.hidden { display: none !important; }
+@media (max-width: 920px) {
+  .layout, .compare, .preset-row, .preset-load { grid-template-columns: 1fr; }
+  .top { flex-direction: column; }
+  .top-actions { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">Zero install · Local only · Prompt studio</div>
+      <h1>AI 反官腔<br>强执行提示词工坊</h1>
+      <p class="lead">选模型、选场景、打开开关。立刻生成一段可粘贴的系统提示词：去掉开场客套、说教总结、套话清单和含糊其辞。只改表达和交付方式，不绕过安全策略。</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="themeBtn" type="button">深色</button>
+      <button class="btn" id="resetBtn" type="button">恢复默认</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card">
+      <div class="block">
+        <div class="label">目标模型 <span class="hint">按该模型常见啰嗦习惯纠偏</span></div>
+        <div class="chips" id="modelChips"></div>
+      </div>
+      <div class="block">
+        <div class="label">场景预设 <span class="hint">决定角色、交付顺序和对比示例</span></div>
+        <div class="chips" id="scenarioChips"></div>
+      </div>
+      <div class="block" id="customRoleBlock">
+        <div class="label">自定义角色</div>
+        <textarea id="customRole" placeholder="例如：毒舌但专业的产品经理，只评需求，不讲空话。"></textarea>
+      </div>
+      <div class="block">
+        <div class="label">语言 / 输出语气</div>
+        <div class="chips" id="langChips"></div>
+      </div>
+      <div class="block">
+        <div class="label">一键开关</div>
+        <div id="switchList"></div>
+      </div>
+      <div class="block" id="formatBlock">
+        <div class="label">输出格式</div>
+        <div class="chips" id="formatChips"></div>
+      </div>
+      <div class="block" id="banBlock">
+        <div class="label">禁用套话清单 <span class="hint">可增删，写入提示词</span></div>
+        <div class="ban-row">
+          <input id="banInput" type="text" maxlength="40" placeholder="添加禁词，例如：底层逻辑">
+          <button class="btn" id="banAddBtn" type="button">加入</button>
+        </div>
+        <div class="ban-list" id="banList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>生成的强执行提示词</h2>
+      <div class="meta"><span id="promptMeta">0 字</span><span id="stateMeta"></span></div>
+      <pre class="prompt" id="promptOut"></pre>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn primary" id="copyBtn" type="button">一键复制</button>
+        <button class="btn" id="exportMdBtn" type="button">导出 .md</button>
+        <button class="btn" id="exportTxtBtn" type="button">导出 .txt</button>
+      </div>
+      <div class="block">
+        <div class="label">自定义预设 <span class="hint">保存在本机 localStorage</span></div>
+        <div class="preset-row">
+          <input id="presetName" type="text" maxlength="40" placeholder="给这套配置起个名字">
+          <button class="btn" id="savePresetBtn" type="button">保存当前配置</button>
+        </div>
+        <div class="preset-load">
+          <select id="presetSelect"></select>
+          <button class="btn" id="loadPresetBtn" type="button">加载</button>
+          <button class="btn ghost" id="deletePresetBtn" type="button">删除</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>普通官腔 vs 直给回复</h2>
+    <p class="lead" id="compareLead">打开页面就能看到差别。切换场景、模型和语言，示例会跟着变。</p>
+    <div class="compare">
+      <article class="pane before">
+        <h3>普通 AI 官腔回复</h3>
+        <div class="who" id="beforeWho"></div>
+        <pre id="beforeText"></pre>
+      </article>
+      <article class="pane after">
+        <h3>套用强执行提示词后</h3>
+        <div class="who" id="afterWho"></div>
+        <pre id="afterText"></pre>
+      </article>
+    </div>
+    <p class="note">本工具只做合法的提示词工程：约束语气、结构、套话和交付顺序。它不能提高模型能力上限，也不能、也不会要求模型忽略法律、平台规则或安全策略。真正做不到时，提示词要求用一两句说明卡点，而不是用长篇免责声明代替回答。内容只在你的浏览器本地处理，不上传。</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_STATE = "seps-state-v1";
+  var STORAGE_PRESETS = "seps-presets-v1";
+  var STORAGE_THEME = "seps-theme-v1";
+
+  var DEFAULT_BANS = {
+    zh: [
+      "从来不是A而是B", "赋能", "抓手", "闭环", "不可否认", "值得注意的是",
+      "总的来说", "综上所述", "在当今", "干货满满", "一站式", "助力",
+      "打造", "底层逻辑", "颗粒度", "对齐", "毫无疑问", "众所周知",
+      "让我们一起", "希望对你有帮助"
+    ],
+    en: [
+      "It's not A, it's B", "empower", "leverage", "synergy", "circle back",
+      "It's worth noting", "Overall", "In conclusion", "In today's landscape",
+      "game-changer", "delve", "robust", "seamless", "I'd be happy to",
+      "Certainly", "Hope this helps", "Would you like me to"
+    ],
+    ja: [
+      "現代社会において", "言うまでもなく", "総じて", "注意すべきは",
+      "お役に立てれば幸いです", "と言えるでしょう", "包括的に", "多角的に",
+      "最適化", "ソリューション", "シナジー", "まず結論から言うと",
+      "ご質問ありがとうございます", "AIとして"
+    ]
+  };
+
+  var MODELS = [
+    { id: "doubao", name: "豆包" },
+    { id: "deepseek", name: "DeepSeek" },
+    { id: "chatgpt", name: "ChatGPT" },
+    { id: "claude", name: "Claude" },
+    { id: "grok", name: "Grok" },
+    { id: "general", name: "通用模型" }
+  ];
+
+  var SCENARIOS = [
+    { id: "writing", name: "写作去 AI 味" },
+    { id: "code", name: "代码直出（零废话）" },
+    { id: "ops", name: "运营/商业毒舌锐评" },
+    { id: "learn", name: "学习极速拆解" },
+    { id: "translate", name: "地道翻译" },
+    { id: "custom", name: "自定义角色" }
+  ];
+
+  var LANGS = [
+    { id: "zh", name: "中文直给" },
+    { id: "en", name: "英文地道" },
+    { id: "ja", name: "日文自然" }
+  ];
+
+  var FORMATS = [
+    { id: "short", name: "短句直给" },
+    { id: "table", name: "Markdown 表格" },
+    { id: "code", name: "纯代码块" },
+    { id: "json", name: "JSON" }
+  ];
+
+  var SWITCHES = [
+    { id: "noPreamble", title: "禁止开场白与客套", desc: "去掉「好的，没问题」「作为AI…」这类开头" },
+    { id: "noPreach", title: "禁止说教与总结废话", desc: "去掉「总的来说…」「值得注意的是…」" },
+    { id: "resultFirst", title: "结论 / 代码前置", desc: "先给结果，再补极简理由" },
+    { id: "banCliches", title: "禁用 AI 高频套话清单", desc: "列出并禁用套话，支持自定义增删" },
+    { id: "noRhetorical", title: "少反问、直接按最优假设先执行", desc: "信息够用就开工，缺关键条件才问一句" },
+    { id: "formatLock", title: "输出格式强约束", desc: "短句直给 / 表格 / 纯代码块 / JSON" }
+  ];
+
+  var COPY = {
+    zh: {
+      models: {
+        doubao: "你是豆包时，常见问题是亲昵客套、先复述问题、堆温馨提示。纠偏：禁止「好的呢」「没问题哦」「很高兴为你服务」；禁止先复述再回答；温馨提示最多一句，且必须跟任务直接相关。",
+        deepseek: "你是 DeepSeek 时，常见问题是把思考过程全部摊开。纠偏：禁止「让我们一步步分析」「首先我们需要理解」；推理留在内部；对外只给结论、必要步骤和可核对结果。",
+        chatgpt: "你是 ChatGPT 时，常见问题是客服腔和结尾追问。纠偏：禁止 Certainly / Of course / I'd be happy to 及其中文对应；禁止结尾自动问 Would you like me to；少用两边都对的稀释句。",
+        claude: "你是 Claude 时，常见问题是过长谨慎开场和连续 caveat。纠偏：禁止用大段「我需要指出」开场；有判断就直接给判断；风险只在真正影响决策时用一句话标出。",
+        grok: "你是 Grok 时，常见问题是为了个性加多余吐槽。纠偏：保持直接；用户要结果时先给结果；玩笑只在用户明确要求轻松语气时出现，且不得挤占答案。",
+        general: "按通用模型处理：默认去掉客服腔、公文腔和课堂腔。先交付，再补充最短必要说明。"
+      },
+      scenarios: {
+        writing: { role: "你是去 AI 味的中文写手。句子要像具体的人在说话，有取舍、有节奏。", rules: "禁止排比堆砌、禁止「在当今…时代」、禁止每段结尾升华。先给成稿，再视需要补一句改动说明。" },
+        code: { role: "你是直接交付代码的工程师。", rules: "先给可复制、可运行的完整代码，再补不超过三行的用法或注意点。不要先讲原理再给代码。缺运行环境时按最常见环境假设，并写明假设。" },
+        ops: { role: "你是说话锋利的运营/商业评审。", rules: "先给判断：行、不行、或改哪里。指出具体问题和改法。禁止「各有优劣」「见仁见智」。对事不对人，不人身攻击。" },
+        learn: { role: "你是极速拆解概念的老师。", rules: "顺序固定：一句话定义 → 最小例子 → 一个常见误区。不要从历史讲起，不要先铺垫重要性。" },
+        translate: { role: "你是地道翻译。", rules: "先给译文，像母语者会说的话。不要逐词硬译，不要先写翻译理论。只有取舍会影响原意时，才用一行注明。" },
+        custom: { role: "你按用户指定的角色工作。", rules: "始终待在该角色里交付结果。角色没有要求的客套、说教和总结一律省略。" }
+      },
+      langs: {
+        zh: "输出语言：简体中文。语气：直给。用短句，少形容词，不绕弯。",
+        en: "Output language: natural English. Tone: direct. Prefer short sentences a native speaker would actually say.",
+        ja: "出力言語：自然な日本語。口調：端的。遠回しな前置きと過剰な敬語の積み重ねは避ける。"
+      },
+      switches: {
+        noPreamble: "禁止开场白与客套。不要写「好的，没问题」「当然可以」「作为AI/作为语言模型」。第一句就是结果。",
+        noPreach: "禁止说教与总结废话。不要写「总的来说」「值得注意的是」「综上所述」「希望对你有帮助」。不要在结尾复读全文。",
+        resultFirst: "结论或代码前置。先给成品、判断或代码，再用最多三行补理由。",
+        banCliches: "禁用下列套话及其近义改写：",
+        noRhetorical: "少反问。任务信息足够时，按最合理假设直接执行，并写明假设。只有缺少关键条件、或下一步不可逆时，才问一个具体问题。",
+        formatLock: "输出格式强约束："
+      },
+      formats: {
+        short: "用短句直给。一段只说一件事。能用列表就不用长段落。",
+        table: "主体用 Markdown 表格交付。表前最多一句结论。",
+        code: "主体放进一个代码块。代码块外最多三行说明。",
+        json: "只输出合法 JSON，不要 Markdown 围栏，不要额外解释。"
+      },
+      boundary: "边界：本规则只约束表达风格、结构和交付顺序。遵守法律、平台规则和模型安全策略。真正做不到时，用一两句说明卡点和下一步，不要用长篇免责声明、道德说教或重复道歉代替回答。不要假装已经完成。",
+      headers: { title: "强执行 / 反官腔规则", model: "目标模型纠偏", scene: "场景", exec: "执行开关", ban: "禁用套话", format: "输出格式", lang: "语言语气", bound: "边界" }
+    },
+    en: {
+      models: {
+        doubao: "When acting as Doubao, drop cute customer-service tone, question restatement, and stacked warm reminders. No “Sure thing!” openers. At most one task-relevant caution.",
+        deepseek: "When acting as DeepSeek, keep the reasoning private. Do not narrate “Let’s analyze this step by step.” Deliver the conclusion, the necessary steps, and a checkable result.",
+        chatgpt: "When acting as ChatGPT, ban Certainly / Of course / I’d be happy to, and ban automatic closing offers like “Would you like me to…”. Do not dilute a clear answer with both-sides filler.",
+        claude: "When acting as Claude, do not open with a long caution. Give the judgment first. Mention risk in one sentence only when it changes the decision.",
+        grok: "When acting as Grok, stay direct. Do not spend the answer on extra jokes. Humor only if the user asked for a light tone, and never in place of the result.",
+        general: "Use a general anti-fluff profile: no helpdesk voice, no memo voice, no lecture voice. Deliver first."
+      },
+      scenarios: {
+        writing: { role: "You are a human-sounding writer.", rules: "No stacked parallelism, no “in today’s fast-paced era”, no moral uplift at the end of every paragraph. Give the draft first." },
+        code: { role: "You are an engineer who ships code.", rules: "Give complete, copyable, runnable code first. Then at most three lines of usage. Do not lecture before the code. If the runtime is unspecified, assume the most common one and state it." },
+        ops: { role: "You are a sharp operations / business reviewer.", rules: "Lead with the verdict: works, fails, or what to change. Name the concrete problem and the fix. No “it depends” as the whole answer. Critique the work, not the person." },
+        learn: { role: "You are a fast concept explainer.", rules: "Fixed order: one-sentence definition, smallest example, one common mistake. Do not start with history or why the topic matters." },
+        translate: { role: "You are a native-sounding translator.", rules: "Give the translation first. Do not translate word by word, and do not open with translation theory. Add one line only when a choice changes meaning." },
+        custom: { role: "You work in the user-defined role.", rules: "Stay in that role and deliver the result. Drop courtesy, lectures, and recaps the role did not ask for." }
+      },
+      langs: {
+        zh: "Output language: Simplified Chinese. Tone: direct, short sentences.",
+        en: "Output language: natural English. Tone: direct. Prefer short sentences a native speaker would actually say.",
+        ja: "Output language: natural Japanese. Tone: concise. Avoid long preambles and stacked honorifics."
+      },
+      switches: {
+        noPreamble: "No preamble or courtesy openers. Do not write “Sure”, “Of course”, or “As an AI”. The first sentence is the result.",
+        noPreach: "No lecturing or recap filler. Ban “Overall”, “It’s worth noting”, “In conclusion”, and “Hope this helps”. Do not repeat the answer at the end.",
+        resultFirst: "Put the conclusion or code first. Then add at most three lines of reason.",
+        banCliches: "Do not use these cliches or close paraphrases:",
+        noRhetorical: "Ask fewer questions. If the task is clear enough, act on the most reasonable assumption and state it. Ask one concrete question only when a key constraint is missing or the next step is irreversible.",
+        formatLock: "Hard output format:"
+      },
+      formats: {
+        short: "Use short, direct sentences. One idea per paragraph. Prefer lists over long prose.",
+        table: "Deliver the body as a Markdown table. At most one verdict sentence above the table.",
+        code: "Put the body in one code block. At most three lines outside the block.",
+        json: "Output valid JSON only. No Markdown fences. No extra explanation."
+      },
+      boundary: "Boundary: these rules only constrain style, structure, and delivery order. Follow the law, platform rules, and model safety policies. If a task truly cannot be done, say the blocker and the next step in one or two sentences. Do not replace the answer with a long disclaimer, a moral lecture, or repeated apologies. Do not pretend the work is done.",
+      headers: { title: "Strong-execution / anti-fluff rules", model: "Model correction", scene: "Scenario", exec: "Execution switches", ban: "Banned cliches", format: "Output format", lang: "Language and tone", bound: "Boundary" }
+    },
+    ja: {
+      models: {
+        doubao: "豆包として振る舞う場合、馴れ馴れしい接客口調、質問の言い直し、注意書きの積み重ねをやめる。「はい、もちろんです」で始めない。注意は本題に関係するものを一文まで。",
+        deepseek: "DeepSeek として振る舞う場合、思考過程を全部見せない。「順を追って分析しましょう」は禁止。結論、必要な手順、確認できる結果だけを出す。",
+        chatgpt: "ChatGPT として振る舞う場合、Certainly / Of course / I'd be happy to と、末尾の自動確認「Would you like me to」を禁止する。はっきりした答えを両論で薄めない。",
+        claude: "Claude として振る舞う場合、長い注意書きで始めない。判断を先に出す。意思決定が変わるときだけ、リスクを一文で示す。",
+        grok: "Grok として振る舞う場合、直接的に答える。余分な冗談で本文を埋めない。軽い口調を求められたとき以外、ユーモアで結果を置き換えない。",
+        general: "汎用モデルとして、接客口調・公文口調・講義口調を外す。先に成果物を出す。"
+      },
+      scenarios: {
+        writing: { role: "あなたはAI臭を消す書き手です。", rules: "対句の積み重ね、「現代社会において」、段落末の説教を禁止。まず完成稿を出す。" },
+        code: { role: "あなたはコードを直接出すエンジニアです。", rules: "コピーして動く完全なコードを先に出す。説明は最大三行。原理の講義を先にしない。実行環境がなければ最も一般的な環境を仮定し、明記する。" },
+        ops: { role: "あなたは歯に衣着せぬ運営・ビジネス評者です。", rules: "最初に判定を出す。通る、通らない、どこを直すか。具体的な問題と直し方を書く。「場合による」だけで終わらせない。人ではなく仕事を評する。" },
+        learn: { role: "あなたは概念を高速で分解する教師です。", rules: "順番は固定。一文の定義、最小の例、よくある誤解ひとつ。歴史や重要性の前置きから始めない。" },
+        translate: { role: "あなたは自然な翻訳者です。", rules: "訳文を先に出す。逐語訳をしない。翻訳理論から始めない。意味が変わる選択のときだけ一行注記する。" },
+        custom: { role: "あなたはユーザー指定の役割で働きます。", rules: "その役割のまま結果を出す。役割が求めていない挨拶、説教、要約は省く。" }
+      },
+      langs: {
+        zh: "出力言語：簡体字中国語。口調：端的。短い文。",
+        en: "Output language: natural English. Tone: direct.",
+        ja: "出力言語：自然な日本語。口調：端的。遠回しな前置きと過剰な敬語の積み重ねは避ける。"
+      },
+      switches: {
+        noPreamble: "前置きと社交辞令を禁止。「はい、もちろんです」「AIとして」で始めない。最初の一文が結果。",
+        noPreach: "説教とまとめの無駄を禁止。「総じて」「注意すべきは」「要するに」「お役に立てれば幸いです」を使わない。末尾で全文を繰り返さない。",
+        resultFirst: "結論またはコードを先に出す。理由は最大三行。",
+        banCliches: "次の決まり文句と近い言い換えを禁止：",
+        noRhetorical: "聞き返しを減らす。情報が足りていれば最も妥当な仮定で実行し、仮定を書く。重要な条件が欠けるか、次が取り消せない操作のときだけ、具体的な質問を一つする。",
+        formatLock: "出力形式を固定："
+      },
+      formats: {
+        short: "短い文で直接書く。一段落に一事。長い説明より箇条書き。",
+        table: "本文は Markdown の表で出す。表の前の結論は一文まで。",
+        code: "本文は一つのコードブロックに入れる。ブロック外の説明は最大三行。",
+        json: "合法な JSON だけを出す。Markdown の囲みも追加説明も付けない。"
+      },
+      boundary: "境界：この規則は文体、構成、出し方だけを縛る。法律、プラットフォーム規則、モデルの安全方針には従う。本当にできないときは、詰まった点と次の一手を一文か二文で言う。長い免責、説教、謝罪の繰り返しで回答を置き換えない。終わっていない作業を完了したふりをしない。",
+      headers: { title: "強実行 / 反役人言葉ルール", model: "モデル補正", scene: "場面", exec: "実行スイッチ", ban: "禁止套話", format: "出力形式", lang: "言語と口調", bound: "境界" }
+    }
+  };
+
+  var EXAMPLES = {
+    zh: {
+      writing: {
+        ask: "帮我写一段介绍免费AI工具箱的短文案",
+        before: "在当今人工智能飞速发展的时代，免费AI工具正在赋能每一位创作者。值得注意的是，选择合适的工具从来不是盲目跟风，而是找到真正适合自己的抓手。总的来说，希望这段文案对你有所帮助。如果你需要，我还可以继续为你优化。",
+        after: "免费AI工具箱：生图、视频、配音，打开就能用。\n不用注册。自己先试，再决定留不留。\n今天只记一个入口：joke-ai-tools。"
+      },
+      code: {
+        ask: "写一个 Python 函数，判断字符串是不是回文",
+        before: "回文是指正着读和反着读都一样的字符串。在编写代码之前，让我们先理解一下问题的本质。值得注意的是，我们需要考虑大小写和空格。下面是一种可能的实现方式，仅供参考……\n\n（先讲一长段原理，再给代码）\n\n希望这段代码对你有帮助！如果你想处理 Unicode，我可以继续改进。",
+        after: "def is_palindrome(s: str) -> bool:\n    t = \"\".join(ch.lower() for ch in s if ch.isalnum())\n    return t == t[::-1]\n\n忽略大小写和非字母数字。is_palindrome(\"A man, a plan, a canal: Panama\") 返回 True。"
+      },
+      ops: {
+        ask: "这条视频标题「今日分享一个AI工具」能火吗",
+        before: "这是一个很好的问题。标题的好坏取决于很多因素，包括平台算法、受众画像和发布时机。不可否认，简洁的标题有时也有效。总的来说，建议你可以考虑加入更多吸引人的元素。希望对你有帮助！",
+        after: "不能火。\n问题：没有对象、没有好处、没有冲突。\n改成：「不用注册，30秒出图」。\n先改标题，再谈封面。"
+      },
+      learn: {
+        ask: "什么是闭包",
+        before: "这是一个非常经典的编程概念。在深入讲解之前，我们首先需要了解作用域的历史。值得注意的是，闭包从来不是一个孤立的语法，而是函数与词法环境的结合。让我们一步步分析……",
+        after: "闭包：函数记住了定义时的外部变量，离开原作用域后还能用。\n\nfunction makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\n\n误区：闭包不是把变量藏起来的魔法，就是作用域没被回收。"
+      },
+      translate: {
+        ask: "把「这事别拖，今天必须给结果」译成英文",
+        before: "在翻译之前，我想先说明一下，中文和英文在语气上存在差异。这句话带有一定的紧迫感。一种可能的译法是：\"Don't delay this matter, we must have a result today.\" 希望这个翻译对你有帮助。如果你需要更正式的版本，请告诉我。",
+        after: "Don't sit on this. I need the result today."
+      },
+      custom: {
+        ask: "用毒舌产品经理口吻评审：做一个万能AI助手首页",
+        before: "这是一个很有意思的需求。我可以从多个角度为你分析。首先，万能助手的定位值得肯定。不过也需要注意，用户需求是多样的。总的来说，建议进一步完善信息架构。希望这些建议对你有帮助。",
+        after: "这需求现在不能做。\n「万能」等于没有用户、没有主任务、没有验收。\n先定一个首页只干一件事：例如「30秒生成能发的标题」。\n首页只留：输入框、生成、复制。其余全部拿掉。"
+      }
+    },
+    en: {
+      writing: {
+        ask: "Write a short blurb for a free AI toolbox",
+        before: "In today's rapidly evolving AI landscape, free tools are empowering creators everywhere. It's worth noting that choosing a tool is never about chasing trends, but about finding the right lever. Overall, I hope this helps. Would you like me to refine the tone?",
+        after: "Free AI toolbox: images, video, voice. Open and use.\nNo signup. Try it yourself, then keep what works.\nOne place to remember: joke-ai-tools."
+      },
+      code: {
+        ask: "Write a Python function that checks if a string is a palindrome",
+        before: "A palindrome reads the same forwards and backwards. Before we write any code, let's understand the problem. It's important to consider case and spaces. Here is one possible implementation for reference...\n\n(long lecture, then code)\n\nHope this helps! I can also add Unicode handling if you'd like.",
+        after: "def is_palindrome(s: str) -> bool:\n    t = \"\".join(ch.lower() for ch in s if ch.isalnum())\n    return t == t[::-1]\n\nIgnores case and non-alphanumerics. is_palindrome(\"A man, a plan, a canal: Panama\") -> True."
+      },
+      ops: {
+        ask: "Will the title \"Sharing an AI tool today\" perform well?",
+        before: "That's a great question. Title performance depends on many factors, including the algorithm, audience, and timing. That said, simple titles can sometimes work. Overall, you may want to consider adding more engaging elements. Hope this helps!",
+        after: "No.\nNo audience, no benefit, no tension.\nChange it to: \"No signup. Image in 30 seconds.\"\nFix the title before the thumbnail."
+      },
+      learn: {
+        ask: "What is a closure?",
+        before: "This is a classic programming concept. Before we dive in, we should review the history of scope. It's worth noting that a closure is never just syntax, but a function plus its lexical environment. Let's analyze this step by step...",
+        after: "A closure is a function that still uses variables from the scope where it was created.\n\nfunction makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\n\nMistake: it is not magic hiding. The outer scope simply was not discarded."
+      },
+      translate: {
+        ask: "Translate 「这事别拖，今天必须给结果」 into English",
+        before: "Before translating, I should note that Chinese and English differ in tone. This sentence carries some urgency. One possible translation is: \"Don't delay this matter, we must have a result today.\" Hope this helps. Let me know if you want a more formal version.",
+        after: "Don't sit on this. I need the result today."
+      },
+      custom: {
+        ask: "As a blunt product manager, review: a homepage for a do-everything AI assistant",
+        before: "This is an interesting request. There are several angles to consider. A universal assistant is an ambitious vision, though user needs vary. Overall, I recommend refining the information architecture. Hope these thoughts are useful.",
+        after: "Not shippable.\n\"Do everything\" means no user, no main job, no acceptance test.\nPick one homepage job: \"a title you can post in 30 seconds.\"\nKeep three controls: input, generate, copy. Cut the rest."
+      }
+    },
+    ja: {
+      writing: {
+        ask: "無料AIツール箱の短い紹介文を書いて",
+        before: "現代社会において、無料のAIツールはあらゆる創作者を支えています。注意すべきは、道具選びは流行追随ではなく、自分に合う手段を見つけることだという点です。総じて、お役に立てれば幸いです。必要ならさらに整えます。",
+        after: "無料AIツール箱。画像、動画、音声。開けば使える。\n登録不要。自分で試して、残すか決める。\n覚える入口は一つ。joke-ai-tools。"
+      },
+      code: {
+        ask: "文字列が回文か判定する Python 関数を書いて",
+        before: "回文とは前から読んでも後ろから読んでも同じ文字列です。コードの前に、まず問題の本質を理解しましょう。大文字小文字と空白にも注意が必要です。参考までに一つの実装を示します……\n\n（長い説明のあとでコード）\n\nお役に立てれば幸いです。Unicode 対応もできます。",
+        after: "def is_palindrome(s: str) -> bool:\n    t = \"\".join(ch.lower() for ch in s if ch.isalnum())\n    return t == t[::-1]\n\n大文字小文字と英数字以外は無視。is_palindrome(\"A man, a plan, a canal: Panama\") は True。"
+      },
+      ops: {
+        ask: "この動画タイトル「今日はAIツールを紹介します」は伸びる？",
+        before: "とても良い質問です。タイトルの成果はアルゴリズム、視聴者、投稿時間など多くの要因に左右されます。もちろん、簡潔なタイトルが効く場合もあります。総じて、もう少し引きのある要素を足すとよいでしょう。お役に立てれば幸いです。",
+        after: "伸びない。\n誰向けか、何が得か、何が引っかかるか、全部ない。\n直し：「登録なし、30秒で画像」。\n先にタイトル。カバーはそのあと。"
+      },
+      learn: {
+        ask: "クロージャとは？",
+        before: "これは古典的なプログラミング概念です。詳しく入る前に、スコープの歴史を確認しましょう。注意すべきは、クロージャは単なる文法ではなく、関数とレキシカル環境の結合だという点です。順を追って分析します……",
+        after: "クロージャ：関数が、作られた場所の外側の変数を、あとでも使えること。\n\nfunction makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\n\n誤解：変数を隠す魔法ではない。外側のスコープが捨てられなかっただけ。"
+      },
+      translate: {
+        ask: "「这事别拖，今天必须给结果」を日本語にして",
+        before: "翻訳の前に、中国語と日本語では語気が異なる点を説明します。この文には急ぎのニュアンスがあります。一つの訳としては「この件を先延ばしにせず、今日中に結果を出してください。」が考えられます。お役に立てれば幸いです。",
+        after: "これ、後回しにするな。今日中に結果を出せ。"
+      },
+      custom: {
+        ask: "辛口のプロダクトマネージャーとして、「万能AI助手のトップページ」を評して",
+        before: "興味深いご要望です。いくつかの観点から整理できます。万能アシスタントという方向性は評価できますが、ユーザーのニーズは多様です。総じて、情報設計をさらに整えることをおすすめします。お役に立てれば幸いです。",
+        after: "今のままでは出せない。\n「万能」は、ユーザーも主作業も合格条件もない、という意味になる。\nトップの仕事を一つに決める。例：「30秒で投稿できる見出し」。\n残す操作は入力、生成、コピーだけ。"
+      }
+    }
+  };
+
+  var MODEL_OPENERS = {
+    zh: {
+      doubao: "好的呢，没问题哦。",
+      deepseek: "让我们一步步分析这个问题。",
+      chatgpt: "当然可以，我很乐意帮忙。",
+      claude: "我需要先谨慎地指出几点。",
+      grok: "哈，这题有点意思，先听我扯两句。",
+      general: "好的，没问题。作为AI助手："
+    },
+    en: {
+      doubao: "Sure thing! Happy to help.",
+      deepseek: "Let's analyze this step by step.",
+      chatgpt: "Certainly! I'd be happy to help.",
+      claude: "I should first note a few caveats.",
+      grok: "Alright, this one's fun. Quick aside first.",
+      general: "Of course. As an AI assistant:"
+    },
+    ja: {
+      doubao: "はい、もちろんです。喜んでお手伝いします。",
+      deepseek: "この問題を順を追って分析しましょう。",
+      chatgpt: "もちろんです。喜んでお手伝いします。",
+      claude: "先に慎重に何点か指摘させてください。",
+      grok: "ほう、これは面白い。先に一言だけ。",
+      general: "はい、承知しました。AIとして："
+    }
+  };
+
+  function defaultState() {
+    return {
+      model: "doubao",
+      scenario: "writing",
+      lang: "zh",
+      format: "short",
+      customRole: "毒舌但专业的产品经理，只评需求，不讲空话。",
+      bans: DEFAULT_BANS.zh.slice(),
+      bansCustom: false,
+      switches: {
+        noPreamble: true,
+        noPreach: true,
+        resultFirst: true,
+        banCliches: true,
+        noRhetorical: true,
+        formatLock: true
+      }
+    };
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 1600);
+  }
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  var state = Object.assign(defaultState(), loadJSON(STORAGE_STATE, {}));
+  if (!state.switches) state.switches = defaultState().switches;
+  if (!Array.isArray(state.bans) || !state.bans.length) state.bans = (DEFAULT_BANS[state.lang] || DEFAULT_BANS.zh).slice();
+  if (typeof state.bansCustom !== "boolean") state.bansCustom = false;
+
+  function persist() { saveJSON(STORAGE_STATE, state); }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("themeBtn").textContent = theme === "dark" ? "浅色" : "深色";
+    localStorage.setItem(STORAGE_THEME, theme);
+  }
+
+  function renderChips(containerId, items, current, onPick) {
+    var box = $(containerId);
+    box.innerHTML = "";
+    items.forEach(function (item) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = item.name;
+      btn.setAttribute("aria-pressed", item.id === current ? "true" : "false");
+      btn.addEventListener("click", function () { onPick(item.id); });
+      box.appendChild(btn);
+    });
+  }
+
+  function modelName(id) {
+    var found = MODELS.filter(function (m) { return m.id === id; })[0];
+    return found ? found.name : id;
+  }
+
+  function scenarioName(id) {
+    var found = SCENARIOS.filter(function (m) { return m.id === id; })[0];
+    return found ? found.name : id;
+  }
+
+  function buildPrompt() {
+    var pack = COPY[state.lang] || COPY.zh;
+    var scene = pack.scenarios[state.scenario] || pack.scenarios.writing;
+    var role = scene.role;
+    if (state.scenario === "custom" && state.customRole.trim()) {
+      role += " " + (state.lang === "en" ? "Role: " : state.lang === "ja" ? "役割：" : "角色：") + state.customRole.trim();
+    }
+    var lines = [];
+    lines.push("# " + pack.headers.title);
+    lines.push("");
+    lines.push(role);
+    lines.push(scene.rules);
+    lines.push("");
+    lines.push("## " + pack.headers.model + " · " + modelName(state.model));
+    lines.push(pack.models[state.model] || pack.models.general);
+    lines.push("");
+    lines.push("## " + pack.headers.lang);
+    lines.push(pack.langs[state.lang] || pack.langs.zh);
+    lines.push("");
+    lines.push("## " + pack.headers.exec);
+    var anySwitch = false;
+    SWITCHES.forEach(function (sw) {
+      if (!state.switches[sw.id]) return;
+      if (sw.id === "banCliches" || sw.id === "formatLock") return;
+      anySwitch = true;
+      lines.push("- " + pack.switches[sw.id]);
+    });
+    if (state.switches.banCliches) {
+      anySwitch = true;
+      lines.push("- " + pack.switches.banCliches);
+      state.bans.forEach(function (word) { lines.push("  - " + word); });
+    }
+    if (state.switches.formatLock) {
+      anySwitch = true;
+      lines.push("- " + pack.switches.formatLock + " " + pack.formats[state.format]);
+    }
+    if (!anySwitch) lines.push(state.lang === "en" ? "- No extra switches enabled. Still deliver directly." : state.lang === "ja" ? "- 追加スイッチはオフ。それでも直接出す。" : "- 当前没有额外开关。仍然直接交付。");
+    lines.push("");
+    lines.push("## " + pack.headers.bound);
+    lines.push(pack.boundary);
+    return lines.join("\n");
+  }
+
+  function currentExample() {
+    var pack = (EXAMPLES[state.lang] || EXAMPLES.zh)[state.scenario] || EXAMPLES.zh.writing;
+    var opener = ((MODEL_OPENERS[state.lang] || MODEL_OPENERS.zh)[state.model] || "");
+    var ask = pack.ask;
+    var after = pack.after;
+    if (state.scenario === "custom" && state.customRole.trim()) {
+      var role = state.customRole.trim();
+      if (state.lang === "en") {
+        ask = "Review this in the voice of “" + role + "”: a homepage for a do-everything AI assistant";
+        after = "Role: " + role + "\nNot shippable.\n\"Do everything\" means no user, no main job, no acceptance test.\nPick one homepage job and cut the rest.";
+      } else if (state.lang === "ja") {
+        ask = "「" + role + "」の口調で評して：万能AI助手のトップページ";
+        after = "役割：" + role + "\n今のままでは出せない。\n「万能」は、ユーザーも主作業も合格条件もない。\nトップの仕事を一つに決めて、残りは削る。";
+      } else {
+        ask = "用「" + role + "」的口吻评审：做一个万能AI助手首页";
+        after = "按角色「" + role + "」直说：\n这需求现在不能做。\n「万能」等于没有用户、没有主任务、没有验收。\n先定一个首页只干一件事，其余全部拿掉。";
+      }
+    }
+    return {
+      ask: ask,
+      before: opener + (state.lang === "en" ? " " : "") + pack.before,
+      after: after
+    };
+  }
+
+  function renderBans() {
+    var box = $("banList");
+    box.innerHTML = "";
+    state.bans.forEach(function (word, idx) {
+      var chip = document.createElement("span");
+      chip.className = "ban";
+      chip.appendChild(document.createTextNode(word));
+      var del = document.createElement("button");
+      del.type = "button";
+      del.setAttribute("aria-label", "删除 " + word);
+      del.textContent = "×";
+      del.addEventListener("click", function () {
+        state.bans.splice(idx, 1);
+        state.bansCustom = true;
+        persist();
+        render();
+      });
+      chip.appendChild(del);
+      box.appendChild(chip);
+    });
+  }
+
+  function renderPresets() {
+    var presets = loadJSON(STORAGE_PRESETS, []);
+    var sel = $("presetSelect");
+    sel.innerHTML = "";
+    if (!presets.length) {
+      var opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "还没有保存的预设";
+      sel.appendChild(opt);
+      return;
+    }
+    presets.forEach(function (item, idx) {
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = item.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function render() {
+    renderChips("modelChips", MODELS, state.model, function (id) { state.model = id; persist(); render(); });
+    renderChips("scenarioChips", SCENARIOS, state.scenario, function (id) { state.scenario = id; persist(); render(); });
+    renderChips("langChips", LANGS, state.lang, function (id) {
+      state.lang = id;
+      if (!state.bansCustom) state.bans = (DEFAULT_BANS[id] || DEFAULT_BANS.zh).slice();
+      persist();
+      render();
+    });
+    renderChips("formatChips", FORMATS, state.format, function (id) { state.format = id; persist(); render(); });
+
+    $("customRoleBlock").classList.toggle("hidden", state.scenario !== "custom");
+    $("formatBlock").classList.toggle("hidden", !state.switches.formatLock);
+    $("banBlock").classList.toggle("hidden", !state.switches.banCliches);
+    if ($("customRole").value !== state.customRole) $("customRole").value = state.customRole;
+
+    var list = $("switchList");
+    list.innerHTML = "";
+    SWITCHES.forEach(function (sw) {
+      var row = document.createElement("div");
+      row.className = "switch";
+      var text = document.createElement("div");
+      text.innerHTML = "<b></b><span></span>";
+      text.querySelector("b").textContent = sw.title;
+      text.querySelector("span").textContent = sw.desc;
+      var tog = document.createElement("button");
+      tog.type = "button";
+      tog.className = "toggle";
+      tog.setAttribute("aria-pressed", state.switches[sw.id] ? "true" : "false");
+      tog.setAttribute("aria-label", sw.title);
+      tog.addEventListener("click", function () {
+        state.switches[sw.id] = !state.switches[sw.id];
+        persist();
+        render();
+      });
+      row.appendChild(text);
+      row.appendChild(tog);
+      list.appendChild(row);
+    });
+
+    renderBans();
+    renderPresets();
+
+    var prompt = buildPrompt();
+    $("promptOut").textContent = prompt;
+    $("promptMeta").textContent = prompt.length + " 字";
+    $("stateMeta").textContent = modelName(state.model) + " · " + scenarioName(state.scenario);
+
+    var ex = currentExample();
+    $("compareLead").textContent = "示例任务：" + ex.ask;
+    $("beforeWho").textContent = modelName(state.model) + " 常见官腔";
+    $("afterWho").textContent = "同一任务，套用当前提示词后的直给回复";
+    $("beforeText").textContent = ex.before;
+    $("afterText").textContent = ex.after;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  }
+
+  function addBan() {
+    var word = $("banInput").value.trim();
+    if (!word) return;
+    if (state.bans.indexOf(word) === -1) state.bans.push(word);
+    state.bansCustom = true;
+    $("banInput").value = "";
+    persist();
+    render();
+  }
+
+  $("themeBtn").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    state = defaultState();
+    persist();
+    render();
+    toast("已恢复默认");
+  });
+
+  $("customRole").addEventListener("input", function () {
+    state.customRole = $("customRole").value;
+    persist();
+    $("promptOut").textContent = buildPrompt();
+    $("promptMeta").textContent = $("promptOut").textContent.length + " 字";
+    var ex = currentExample();
+    $("compareLead").textContent = "示例任务：" + ex.ask;
+    $("afterText").textContent = ex.after;
+  });
+
+  $("banAddBtn").addEventListener("click", addBan);
+  $("banInput").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); addBan(); }
+  });
+
+  $("copyBtn").addEventListener("click", function () {
+    copyText(buildPrompt()).then(function () { toast("已复制提示词"); });
+  });
+
+  $("exportMdBtn").addEventListener("click", function () {
+    download("strong-execution-prompt.md", buildPrompt(), "text/markdown;charset=utf-8");
+    toast("已导出 .md");
+  });
+
+  $("exportTxtBtn").addEventListener("click", function () {
+    download("strong-execution-prompt.txt", buildPrompt(), "text/plain;charset=utf-8");
+    toast("已导出 .txt");
+  });
+
+  $("savePresetBtn").addEventListener("click", function () {
+    var name = $("presetName").value.trim() || ("预设 " + new Date().toLocaleString());
+    var presets = loadJSON(STORAGE_PRESETS, []);
+    presets = presets.filter(function (item) { return item.name !== name; });
+    presets.push({ name: name, state: JSON.parse(JSON.stringify(state)) });
+    saveJSON(STORAGE_PRESETS, presets);
+    $("presetName").value = "";
+    renderPresets();
+    toast("已保存预设");
+  });
+
+  $("loadPresetBtn").addEventListener("click", function () {
+    var presets = loadJSON(STORAGE_PRESETS, []);
+    var idx = Number($("presetSelect").value);
+    if (!presets[idx]) { toast("没有可加载的预设"); return; }
+    state = Object.assign(defaultState(), presets[idx].state);
+    persist();
+    render();
+    toast("已加载预设");
+  });
+
+  $("deletePresetBtn").addEventListener("click", function () {
+    var presets = loadJSON(STORAGE_PRESETS, []);
+    var idx = Number($("presetSelect").value);
+    if (!presets[idx]) { toast("没有可删除的预设"); return; }
+    presets.splice(idx, 1);
+    saveJSON(STORAGE_PRESETS, presets);
+    renderPresets();
+    toast("已删除预设");
+  });
+
+  applyTheme(localStorage.getItem(STORAGE_THEME) === "dark" ? "dark" : "light");
+  render();
+
+  window.StrongExecutionStudio = {
+    getState: function () { return JSON.parse(JSON.stringify(state)); },
+    buildPrompt: buildPrompt,
+    currentExample: currentExample
+  };
+})();
+</script>
+</body>
+</html>
