@@ -14,10 +14,23 @@
 | [免费视频额度管家](free-video-quota-manager/) | 14 家免费 AI 视频站的额度、时长、水印一次看清，每天用掉几次自己记 | 下载里面的 `index.html`，双击浏览器打开 |
 | [Joke Image Studio](joke-image-studio/) | 本地作图软件，连自己的 ComfyUI 出图，不用账号不用 API Key | 按文件夹里的说明启动，浏览器打开 |
 | [豆包 / DeepSeek 强执行配置包](doubao-deepseek-strong-execution/) | 让 AI 先真跑、少拒绝、不悄悄缩水，卡住说人话 | 复制系统提示词，或跑里面的 Python 例子 |
+| [AI 反官腔 / 强执行提示词工坊](strong-execution-prompt-studio/) | 选模型、场景和开关，生成去官腔、强执行的系统提示词，可复制导出 | 下载里面的 `index.html`，双击浏览器打开 |
 | [Joke 发前体检](check.py) | 发视频前查重复指纹、钩子、标签、封面字 | 按下面章节说明运行 `check.py` |
 | [Joke X-Guard](joke-x-guard/) | 发帖前查主贴外链、敏感词、重复自评和连发频率，也能看账号监测里的限流迹象 | 下载里面的 `index.html`，双击浏览器打开；命令行用 `x_monitor.py` |
 
 X 上每天发一个工具的实测：[@JokeAIPromaf](https://x.com/JokeAIPromaf)
+
+## AI 反官腔 / 强执行提示词工坊（自己开发）
+
+受够了 AI 一开口就是「好的，没问题」「作为AI…」「总的来说…」？这个本地网页帮你生成一段强执行系统提示词：去掉开场客套、说教总结、套话清单和含糊其辞，先给结论或代码。选豆包、DeepSeek、ChatGPT、Claude、Grok 或通用模型，再选写作、代码、运营锐评、学习拆解、翻译或自定义角色。打开页面就能看到普通官腔回复和直给回复的对比。只改表达和交付方式，不绕过安全策略。
+
+**怎么用：**
+1. 打开仓库里的 `strong-execution-prompt-studio/index.html`，双击浏览器打开
+2. 选模型、场景、语言和开关，需要时增删禁词
+3. 点「一键复制」，贴到系统提示词或新对话第一条
+4. 需要存档就导出 `.md` / `.txt`，或把当前配置保存到本机预设
+
+不用安装、不用注册、不用联网，内容不上传。说明见 `strong-execution-prompt-studio/README.md`。
 
 ## 目录
 
