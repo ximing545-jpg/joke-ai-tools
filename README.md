@@ -15,6 +15,7 @@
 | [Joke Image Studio](joke-image-studio/) | 本地作图软件，连自己的 ComfyUI 出图，不用账号不用 API Key | 按文件夹里的说明启动，浏览器打开 |
 | [豆包 / DeepSeek 强执行配置包](doubao-deepseek-strong-execution/) | 让 AI 先真跑、少拒绝、不悄悄缩水，卡住说人话 | 复制系统提示词，或跑里面的 Python 例子 |
 | [AI 反官腔 / 强执行提示词工坊](strong-execution-prompt-studio/) | 选模型、场景和开关，生成去官腔、强执行的系统提示词，可复制导出 | 下载里面的 `index.html`，双击浏览器打开 |
+| [AI 生图元数据 / Prompt 提取与去隐痕清理器](ai-image-prompt-inspector/) | 本地读取 PNG / WebP / JPEG 里的隐藏 Prompt、ComfyUI Workflow、EXIF，发图前一键去掉隐痕 | 下载里面的 `index.html`，双击浏览器打开 |
 | [Joke 发前体检](check.py) | 发视频前查重复指纹、钩子、标签、封面字 | 按下面章节说明运行 `check.py` |
 | [Joke X-Guard](joke-x-guard/) | 发帖前查主贴外链、敏感词、重复自评和连发频率，也能看账号监测里的限流迹象 | 下载里面的 `index.html`，双击浏览器打开；命令行用 `x_monitor.py` |
 
@@ -31,6 +32,18 @@ X 上每天发一个工具的实测：[@JokeAIPromaf](https://x.com/JokeAIPromaf
 4. 需要存档就导出 `.md` / `.txt`，或把当前配置保存到本机预设
 
 不用安装、不用注册、不用联网，内容不上传。说明见 `strong-execution-prompt-studio/README.md`。
+
+## AI 生图元数据 / Prompt 提取与去隐痕清理器（自己开发）
+
+AI 生图保存下来的 PNG / WebP / JPEG，经常把 Prompt、负向词、Seed、模型和 ComfyUI Workflow 写进文件隐身元数据。这个本地网页直接读二进制，把这些信息拆成可复制卡片；发到 X / 社交平台前，再一键去掉隐痕导出干净图。
+
+**怎么用：**
+1. 打开仓库里的 `ai-image-prompt-inspector/index.html`，双击浏览器打开
+2. 拖放 PNG / WebP / JPEG，或先点「示例 1：ComfyUI 人物生图」「示例 2：SD / A1111 人像参数」
+3. 复制正向 / 负向 Prompt 和参数；ComfyUI 图可导出 Workflow JSON
+4. 公开发图前点「一键去隐痕导出干净图」，核对清理前后大小和去掉的字段数
+
+不用安装、不用注册、不用联网，图片不上传。说明见 `ai-image-prompt-inspector/README.md`。
 
 ## 目录
 

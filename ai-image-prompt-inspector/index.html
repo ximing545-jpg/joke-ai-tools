@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 生图元数据 / Prompt 提取与去隐痕清理器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23fff'%3E图%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --ink: #122033;
+  --muted: #5b6b80;
+  --line: #d7e0ea;
+  --accent: #0f6fff;
+  --accent-ink: #fff;
+  --good: #0b7a3b;
+  --good-bg: #e7f7ee;
+  --warn: #9a5b00;
+  --warn-bg: #fff4df;
+  --bad: #b42318;
+  --chip: #eef3f9;
+  --shadow: 0 14px 36px rgba(18, 32, 51, .08);
+  --sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--sans); min-height: 100vh; line-height: 1.55; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 22px 16px 80px; }
+.top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+.kicker { display: inline-block; font-size: 12px; letter-spacing: .14em; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.12; margin: 0 0 8px; letter-spacing: -.02em; }
+.lead { margin: 0; color: var(--muted); max-width: 46rem; }
+.badge { background: var(--good-bg); color: var(--good); border-radius: 999px; padding: 8px 12px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+.drop {
+  border: 2px dashed #9db4cc; border-radius: 18px; padding: 28px 16px; text-align: center;
+  background: linear-gradient(180deg, #fff, #f7fbff); cursor: pointer;
+}
+.drop.over { border-color: var(--accent); background: #eef5ff; }
+.drop h2 { margin: 0 0 6px; font-size: 20px; }
+.drop p { margin: 0; color: var(--muted); }
+.samples { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.btn {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 14px;
+  cursor: pointer; font-weight: 750;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-top: 16px; }
+.preview { width: 100%; border-radius: 14px; background: #eef3f9; display: block; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.stat { background: var(--chip); border-radius: 12px; padding: 10px; min-width: 0; }
+.stat b { display: block; font-size: 15px; overflow-wrap: break-word; }
+.stat span { color: var(--muted); font-size: 12px; }
+.section { margin-top: 14px; }
+.section h3 { margin: 0 0 8px; font-size: 16px; }
+.prompt {
+  background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  white-space: pre-wrap; word-break: break-word; min-height: 48px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { background: var(--chip); border-radius: 999px; padding: 6px 10px; font-size: 13px; }
+.pill b { margin-right: 4px; }
+.clean { background: var(--good-bg); color: var(--good); border-radius: 12px; padding: 12px; font-weight: 700; }
+.warn { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+th { color: var(--muted); font-size: 12px; }
+td.k { width: 28%; font-weight: 700; word-break: break-all; }
+td.v { word-break: break-word; font-family: var(--mono); font-size: 12px; }
+details { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #fbfdff; }
+summary { cursor: pointer; font-weight: 750; }
+pre.json { max-height: 280px; overflow: auto; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+.stripbox { margin-top: 12px; background: #f3faf6; border: 1px solid #c9ead6; border-radius: 12px; padding: 12px; }
+.hidden { display: none !important; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  background: #122033; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20;
+}
+.toast.show { opacity: 1; }
+.note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .top { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">LOCAL · OFFLINE · ZERO INSTALL</div>
+      <h1>AI 生图元数据 / Prompt 提取与去隐痕清理器</h1>
+      <p class="lead">把 PNG / WebP / JPEG 拖进浏览器，本地读取隐藏 Prompt、ComfyUI Workflow、EXIF / XMP。发到 X / 社交平台前，可一键去掉隐痕并导出干净图。图片不上传。</p>
+    </div>
+    <div class="badge">100% 本地解析</div>
+  </div>
+
+  <div class="card drop" id="drop">
+    <h2>拖放图片到这里，或点击选择文件</h2>
+    <p>支持 PNG、WebP、JPEG。解析 PNG tEXt / iTXt / zTXt、WebP EXIF / XMP、JPEG COM / APP1。</p>
+    <div class="samples">
+      <button class="btn primary" id="sampleComfy" type="button">示例 1：ComfyUI 人物生图</button>
+      <button class="btn primary" id="sampleSd" type="button">示例 2：SD / A1111 人像参数</button>
+    </div>
+  </div>
+  <input type="file" id="file" accept="image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg" hidden>
+
+  <div id="result" class="hidden">
+    <div class="layout">
+      <div class="card">
+        <img class="preview" id="preview" alt="预览">
+        <div class="stats" id="fileStats"></div>
+        <div class="row">
+          <button class="btn good" id="stripBtn" type="button">一键去隐痕导出干净图</button>
+        </div>
+        <div class="stripbox hidden" id="stripBox"></div>
+      </div>
+      <div class="card">
+        <div id="detectBanner"></div>
+        <div id="aiPanel"></div>
+        <div class="section">
+          <h3>原始元数据字段</h3>
+          <div id="rawFields"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">说明：本工具只读取你主动打开的本地文件。部分网站会在上传时清掉元数据，下载原图再检查更准。去隐痕会重写文件容器，画面像素保持原样。</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+  const TEXT_CHUNKS = { tEXt: 1, zTXt: 1, iTXt: 1 };
+  const PNG_STRIP = { tEXt: 1, zTXt: 1, iTXt: 1, eXIf: 1, tIME: 1 };
+  const JPEG_STRIP = { 0xE1: 1, 0xED: 1, 0xFE: 1 };
+
+  const CRC_TABLE = (function () {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function u32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+  function u32le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function u16be(b, o) { return (b[o] << 8) | b[o + 1]; }
+  function writeU32be(arr, o, v) {
+    arr[o] = (v >>> 24) & 255; arr[o + 1] = (v >>> 16) & 255; arr[o + 2] = (v >>> 8) & 255; arr[o + 3] = v & 255;
+  }
+  function writeU32le(arr, o, v) {
+    arr[o] = v & 255; arr[o + 1] = (v >>> 8) & 255; arr[o + 2] = (v >>> 16) & 255; arr[o + 3] = (v >>> 24) & 255;
+  }
+  function latin1(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return s;
+  }
+  function encodeLatin1(str) {
+    const out = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 255;
+    return out;
+  }
+  function encodeUtf8(str) { return new TextEncoder().encode(str); }
+  function decodeText(bytes) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch (e) { return latin1(bytes); }
+  }
+  function indexOfByte(bytes, value, start) {
+    for (let i = start || 0; i < bytes.length; i++) if (bytes[i] === value) return i;
+    return -1;
+  }
+  function concatBytes(parts) {
+    let n = 0;
+    for (let i = 0; i < parts.length; i++) n += parts[i].length;
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (let i = 0; i < parts.length; i++) { out.set(parts[i], o); o += parts[i].length; }
+    return out;
+  }
+  function startsWithAscii(bytes, ascii) {
+    if (bytes.length < ascii.length) return false;
+    for (let i = 0; i < ascii.length; i++) if (bytes[i] !== ascii.charCodeAt(i)) return false;
+    return true;
+  }
+  function fourcc(bytes, o) { return latin1(bytes.subarray(o, o + 4)); }
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  async function inflateZlib(bytes) {
+    if (typeof DecompressionStream === "function") {
+      try {
+        const ds = new DecompressionStream("deflate");
+        const stream = new Blob([bytes]).stream().pipeThrough(ds);
+        const buf = await new Response(stream).arrayBuffer();
+        return new Uint8Array(buf);
+      } catch (e) { /* fall through */ }
+    }
+    return null;
+  }
+
+  function detectFormat(bytes) {
+    if (bytes.length >= 8 && PNG_SIG.every(function (v, i) { return bytes[i] === v; })) return "png";
+    if (bytes.length >= 12 && fourcc(bytes, 0) === "RIFF" && fourcc(bytes, 8) === "WEBP") return "webp";
+    if (bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return "jpeg";
+    return "unknown";
+  }
+
+  function parsePngChunks(bytes) {
+    const chunks = [];
+    let o = 8;
+    while (o + 12 <= bytes.length) {
+      const len = u32be(bytes, o);
+      const type = fourcc(bytes, o + 4);
+      const dataStart = o + 8;
+      const dataEnd = dataStart + len;
+      if (dataEnd + 4 > bytes.length) break;
+      const data = bytes.subarray(dataStart, dataEnd);
+      const crc = u32be(bytes, dataEnd);
+      const crcOk = crc32(bytes.subarray(o + 4, dataEnd)) === crc;
+      chunks.push({ type: type, data: data, crc: crc, crcOk: crcOk, offset: o, length: len });
+      o = dataEnd + 4;
+      if (type === "IEND") break;
+    }
+    return chunks;
+  }
+
+  async function decodePngTextChunk(chunk) {
+    const data = chunk.data;
+    if (chunk.type === "tEXt") {
+      const z = indexOfByte(data, 0);
+      if (z < 0) return { keyword: "tEXt", text: decodeText(data), compressed: false };
+      return { keyword: latin1(data.subarray(0, z)), text: decodeText(data.subarray(z + 1)), compressed: false };
+    }
+    if (chunk.type === "zTXt") {
+      const z = indexOfByte(data, 0);
+      if (z < 0 || z + 2 > data.length) return { keyword: "zTXt", text: "", compressed: true, error: "bad zTXt" };
+      const keyword = latin1(data.subarray(0, z));
+      const inflated = await inflateZlib(data.subarray(z + 2));
+      if (!inflated) return { keyword: keyword, text: "[zlib compressed, 当前浏览器无法解压]", compressed: true, error: "inflate" };
+      return { keyword: keyword, text: decodeText(inflated), compressed: true };
+    }
+    if (chunk.type === "iTXt") {
+      const z = indexOfByte(data, 0);
+      if (z < 0 || z + 3 > data.length) return { keyword: "iTXt", text: "", compressed: false, error: "bad iTXt" };
+      const keyword = latin1(data.subarray(0, z));
+      const flag = data[z + 1];
+      let p = z + 3;
+      const langEnd = indexOfByte(data, 0, p);
+      if (langEnd < 0) return { keyword: keyword, text: "", compressed: !!flag, error: "bad iTXt lang" };
+      p = langEnd + 1;
+      const trEnd = indexOfByte(data, 0, p);
+      if (trEnd < 0) return { keyword: keyword, text: "", compressed: !!flag, error: "bad iTXt translated" };
+      let payload = data.subarray(trEnd + 1);
+      if (flag === 1) {
+        const inflated = await inflateZlib(payload);
+        if (!inflated) return { keyword: keyword, text: "[zlib compressed iTXt, 当前浏览器无法解压]", compressed: true, error: "inflate" };
+        payload = inflated;
+      }
+      return { keyword: keyword, text: decodeText(payload), compressed: flag === 1 };
+    }
+    return null;
+  }
+
+  function parseTiffExif(bytes) {
+    const fields = [];
+    if (bytes.length < 8) return fields;
+    let tiff = bytes;
+    if (startsWithAscii(bytes, "Exif")) {
+      tiff = bytes.subarray(bytes[4] === 0 && bytes[5] === 0 ? 6 : 4);
+    }
+    if (tiff.length < 8) return fields;
+    const le = tiff[0] === 0x49 && tiff[1] === 0x49;
+    const be = tiff[0] === 0x4D && tiff[1] === 0x4D;
+    if (!le && !be) return fields;
+    const r16 = function (o) { return le ? (tiff[o] | (tiff[o + 1] << 8)) : ((tiff[o] << 8) | tiff[o + 1]); };
+    const r32 = function (o) { return le ? u32le(tiff, o) : u32be(tiff, o); };
+    const typeSize = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+    const tagName = {
+      0x010E: "ImageDescription", 0x010F: "Make", 0x0110: "Model", 0x0112: "Orientation",
+      0x0131: "Software", 0x0132: "DateTime", 0x013B: "Artist", 0x8298: "Copyright",
+      0x8769: "ExifIFD", 0x8825: "GPSIFD", 0x9286: "UserComment", 0x9003: "DateTimeOriginal",
+      0xA002: "PixelXDimension", 0xA003: "PixelYDimension", 0x9C9B: "XPComment", 0x9C9C: "XPAuthor",
+      0x9C9D: "XPKeywords", 0x9C9E: "XPSubject", 0x9C9F: "XPTitle"
+    };
+    const gpsName = { 1: "GPSLatitudeRef", 2: "GPSLatitude", 3: "GPSLongitudeRef", 4: "GPSLongitude", 5: "GPSAltitudeRef", 6: "GPSAltitude" };
+
+    function readValue(type, count, valueOff) {
+      const size = (typeSize[type] || 1) * count;
+      let off = valueOff;
+      if (size > 4) off = r32(valueOff);
+      if (off < 0 || off + size > tiff.length) return "";
+      if (type === 2) {
+        let end = off + count;
+        while (end > off && tiff[end - 1] === 0) end--;
+        return decodeText(tiff.subarray(off, end));
+      }
+      if (type === 1 || type === 7) {
+        if (count > 8 && type === 7) {
+          const head = latin1(tiff.subarray(off, Math.min(off + 8, tiff.length)));
+          const body = tiff.subarray(off + 8, off + count);
+          if (head.indexOf("ASCII") === 0) return decodeText(body);
+          if (head.indexOf("UNICODE") === 0) {
+            try { return new TextDecoder("utf-16le").decode(body); } catch (e) { return decodeText(body); }
+          }
+          return decodeText(body);
+        }
+        return decodeText(tiff.subarray(off, off + count));
+      }
+      const nums = [];
+      for (let i = 0; i < count; i++) {
+        if (type === 3) nums.push(r16(off + i * 2));
+        else if (type === 4 || type === 9) nums.push(r32(off + i * 4));
+        else if (type === 5 || type === 10) {
+          const n = r32(off + i * 8), d = r32(off + i * 8 + 4) || 1;
+          nums.push(n / d);
+        }
+      }
+      return nums.join(", ");
+    }
+
+    function readIfd(ifdOff, prefix, names) {
+      if (ifdOff + 2 > tiff.length) return [];
+      const count = r16(ifdOff);
+      const next = [];
+      for (let i = 0; i < count; i++) {
+        const e = ifdOff + 2 + i * 12;
+        if (e + 12 > tiff.length) break;
+        const tag = r16(e);
+        const type = r16(e + 2);
+        const cnt = r32(e + 4);
+        const name = (names && names[tag]) || tagName[tag] || ("Tag_0x" + tag.toString(16));
+        if (tag === 0x8769 || tag === 0x8825) {
+          next.push({ tag: tag, offset: r32(e + 8) });
+          continue;
+        }
+        const value = readValue(type, cnt, e + 8);
+        if (value !== "") fields.push({ source: "EXIF", keyword: prefix + name, text: String(value) });
+      }
+      return next;
+    }
+
+    const ifd0 = r32(4);
+    const nested = readIfd(ifd0, "", tagName);
+    for (let i = 0; i < nested.length; i++) {
+      if (nested[i].tag === 0x8769) readIfd(nested[i].offset, "", tagName);
+      if (nested[i].tag === 0x8825) readIfd(nested[i].offset, "", gpsName);
+    }
+    return fields;
+  }
+
+  function extractXmpFields(xml) {
+    const fields = [{ source: "XMP", keyword: "XMP", text: xml }];
+    const tags = ["dc:description", "dc:title", "photoshop:Headline", "xmp:CreatorTool", "tiff:Make", "tiff:Model"];
+    for (let i = 0; i < tags.length; i++) {
+      const re = new RegExp("<" + tags[i] + "[^>]*>([\\s\\S]*?)</" + tags[i] + ">", "i");
+      const m = xml.match(re);
+      if (m) fields.push({ source: "XMP", keyword: tags[i], text: m[1].replace(/<[^>]+>/g, " ").trim() });
+    }
+    return fields;
+  }
+
+  async function parsePng(bytes) {
+    const chunks = parsePngChunks(bytes);
+    const fields = [];
+    const info = { format: "PNG", width: 0, height: 0, color: "" };
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (c.type === "IHDR" && c.data.length >= 13) {
+        info.width = u32be(c.data, 0);
+        info.height = u32be(c.data, 4);
+        const colorMap = { 0: "Grayscale", 2: "RGB", 3: "Indexed", 4: "Gray+Alpha", 6: "RGBA" };
+        info.color = (colorMap[c.data[9]] || ("type " + c.data[9])) + ", " + c.data[8] + "-bit";
+      }
+      if (TEXT_CHUNKS[c.type]) {
+        const decoded = await decodePngTextChunk(c);
+        if (decoded) fields.push({ source: "PNG " + c.type, keyword: decoded.keyword, text: decoded.text, compressed: decoded.compressed });
+      }
+      if (c.type === "eXIf") {
+        const exif = parseTiffExif(c.data);
+        for (let j = 0; j < exif.length; j++) fields.push(exif[j]);
+      }
+    }
+    return { info: info, fields: fields, chunks: chunks };
+  }
+
+  function parseWebp(bytes) {
+    const fields = [];
+    const info = { format: "WebP", width: 0, height: 0, color: "" };
+    let o = 12;
+    const chunks = [];
+    while (o + 8 <= bytes.length) {
+      const type = fourcc(bytes, o);
+      const size = u32le(bytes, o + 4);
+      const dataStart = o + 8;
+      const dataEnd = dataStart + size;
+      if (dataEnd > bytes.length) break;
+      const data = bytes.subarray(dataStart, dataEnd);
+      chunks.push({ type: type, data: data, offset: o, size: size });
+      if (type === "VP8X" && data.length >= 10) {
+        info.width = 1 + (data[4] | (data[5] << 8) | (data[6] << 16));
+        info.height = 1 + (data[7] | (data[8] << 8) | (data[9] << 16));
+        info.color = "VP8X";
+      }
+      if (type === "VP8 " && data.length >= 10 && !info.width) {
+        info.width = data[6] | ((data[7] & 0x3F) << 8);
+        info.height = data[8] | ((data[9] & 0x3F) << 8);
+        info.color = "VP8 lossy";
+      }
+      if (type === "VP8L" && data.length >= 5 && !info.width) {
+        const b = data[1] | (data[2] << 8) | (data[3] << 16) | (data[4] << 24);
+        info.width = (b & 0x3FFF) + 1;
+        info.height = ((b >> 14) & 0x3FFF) + 1;
+        info.color = "VP8L lossless";
+      }
+      if (type === "EXIF") {
+        const exif = parseTiffExif(data);
+        if (!exif.length) fields.push({ source: "WebP EXIF", keyword: "EXIF", text: decodeText(data) });
+        for (let i = 0; i < exif.length; i++) fields.push(exif[i]);
+      }
+      if (type === "XMP ") {
+        const xml = decodeText(data);
+        const xf = extractXmpFields(xml);
+        for (let i = 0; i < xf.length; i++) fields.push(xf[i]);
+      }
+      o = dataEnd + (size & 1);
+    }
+    return { info: info, fields: fields, chunks: chunks };
+  }
+
+  function parseJpeg(bytes) {
+    const fields = [];
+    const info = { format: "JPEG", width: 0, height: 0, color: "" };
+    let o = 2;
+    while (o + 3 < bytes.length) {
+      if (bytes[o] !== 0xFF) { o++; continue; }
+      while (o < bytes.length && bytes[o] === 0xFF) o++;
+      if (o >= bytes.length) break;
+      const marker = bytes[o++];
+      if (marker === 0xD9 || marker === 0xDA) break;
+      if (marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0x01) continue;
+      if (o + 2 > bytes.length) break;
+      const len = u16be(bytes, o);
+      const dataStart = o + 2;
+      const dataEnd = o + len;
+      if (dataEnd > bytes.length) break;
+      const data = bytes.subarray(dataStart, dataEnd);
+      if (marker === 0xFE) fields.push({ source: "JPEG COM", keyword: "Comment", text: decodeText(data) });
+      if (marker === 0xE1) {
+        if (startsWithAscii(data, "Exif")) {
+          const exif = parseTiffExif(data);
+          for (let i = 0; i < exif.length; i++) fields.push(exif[i]);
+        } else if (startsWithAscii(data, "http://ns.adobe.com/xap/1.0/")) {
+          const xmlStart = indexOfByte(data, 0) + 1;
+          const xf = extractXmpFields(decodeText(data.subarray(xmlStart)));
+          for (let i = 0; i < xf.length; i++) fields.push(xf[i]);
+        } else {
+          fields.push({ source: "JPEG APP1", keyword: "APP1", text: decodeText(data) });
+        }
+      }
+      if ((marker >= 0xC0 && marker <= 0xC3) || (marker >= 0xC5 && marker <= 0xC7) || (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF)) {
+        if (data.length >= 6) {
+          info.height = u16be(data, 1);
+          info.width = u16be(data, 3);
+          info.color = data[5] + " components, " + data[0] + "-bit";
+        }
+      }
+      o = dataEnd;
+    }
+    return { info: info, fields: fields };
+  }
+
+  function findField(fields, names) {
+    const want = names.map(function (n) { return n.toLowerCase(); });
+    for (let i = 0; i < fields.length; i++) {
+      if (want.indexOf(String(fields[i].keyword || "").toLowerCase()) >= 0) return fields[i];
+    }
+    return null;
+  }
+
+  function parseA1111(text) {
+    const raw = String(text || "").replace(/\r\n/g, "\n");
+    const negMark = "\nNegative prompt:";
+    let positive = raw, negative = "", paramLine = "";
+    const negAt = raw.indexOf(negMark);
+    const stepsAt = raw.search(/\nSteps:\s*/);
+    if (negAt >= 0) {
+      positive = raw.slice(0, negAt).trim();
+      const rest = raw.slice(negAt + negMark.length);
+      const st = rest.search(/\nSteps:\s*/);
+      if (st >= 0) { negative = rest.slice(0, st).trim(); paramLine = rest.slice(st + 1).trim(); }
+      else negative = rest.trim();
+    } else if (stepsAt >= 0) {
+      positive = raw.slice(0, stepsAt).trim();
+      paramLine = raw.slice(stepsAt + 1).trim();
+    }
+    const params = {};
+    if (paramLine) {
+      const re = /\s*([^:,]+):\s*("(?:\\.|[^"\\])*"|[^,]*)(?:,|$)/g;
+      let m;
+      while ((m = re.exec(paramLine))) {
+        let v = m[2].trim();
+        if (v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') v = v.slice(1, -1);
+        params[m[1].trim()] = v;
+      }
+    }
+    return { positive: positive, negative: negative, params: params, raw: raw };
+  }
+
+  function tryJson(text) {
+    try { return JSON.parse(text); } catch (e) { return null; }
+  }
+
+  function nodeInputs(node) { return (node && node.inputs) || {}; }
+
+  function followText(graph, ref) {
+    if (!ref) return "";
+    if (typeof ref === "string") return ref;
+    if (!Array.isArray(ref)) return "";
+    const node = graph[String(ref[0])];
+    if (!node) return "";
+    const inputs = nodeInputs(node);
+    if (typeof inputs.text === "string") return inputs.text;
+    if (typeof inputs.prompt === "string") return inputs.prompt;
+    if (typeof inputs.text_g === "string" || typeof inputs.text_l === "string") {
+      return [inputs.text_g, inputs.text_l].filter(Boolean).join("\n");
+    }
+    if (inputs.clip) return followText(graph, inputs.conditioning || inputs.positive || inputs.text);
+    return "";
+  }
+
+  function parseComfyPrompt(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    const ids = Object.keys(obj);
+    if (!ids.length || !obj[ids[0]] || typeof obj[ids[0]] !== "object" || !obj[ids[0]].class_type) return null;
+    const result = {
+      positive: "", negative: "", model: "", seed: "", steps: "", cfg: "", sampler: "", scheduler: "",
+      nodeCount: ids.length, loras: []
+    };
+    for (let i = 0; i < ids.length; i++) {
+      const node = obj[ids[i]];
+      const t = node.class_type || "";
+      const inp = nodeInputs(node);
+      if (/KSampler/i.test(t)) {
+        if (inp.seed != null) result.seed = inp.seed;
+        if (inp.noise_seed != null) result.seed = inp.noise_seed;
+        if (inp.steps != null) result.steps = inp.steps;
+        if (inp.cfg != null) result.cfg = inp.cfg;
+        if (inp.sampler_name) result.sampler = inp.sampler_name;
+        if (inp.scheduler) result.scheduler = inp.scheduler;
+        const pos = followText(obj, inp.positive);
+        const neg = followText(obj, inp.negative);
+        if (pos) result.positive = pos;
+        if (neg) result.negative = neg;
+      }
+      if (/CheckpointLoader|UNETLoader|CheckpointLoaderSimple/i.test(t)) {
+        result.model = inp.ckpt_name || inp.unet_name || inp.model_name || result.model;
+      }
+      if (/LoraLoader/i.test(t) && inp.lora_name) result.loras.push(inp.lora_name);
+      if (/CLIPTextEncode/i.test(t) && typeof inp.text === "string") {
+        if (!result.positive) result.positive = inp.text;
+        else if (!result.negative && inp.text !== result.positive) result.negative = inp.text;
+      }
+    }
+    return result;
+  }
+
+  function parseComfyWorkflow(obj) {
+    if (!obj || !Array.isArray(obj.nodes)) return null;
+    const result = {
+      positive: "", negative: "", model: "", seed: "", steps: "", cfg: "", sampler: "", scheduler: "",
+      nodeCount: obj.nodes.length, loras: []
+    };
+    const texts = [];
+    for (let i = 0; i < obj.nodes.length; i++) {
+      const n = obj.nodes[i];
+      const t = n.type || "";
+      const w = n.widgets_values || [];
+      if (/CLIPTextEncode/i.test(t) && typeof w[0] === "string") texts.push(w[0]);
+      if (/KSampler/i.test(t)) {
+        result.seed = w[0];
+        result.steps = w[2];
+        result.cfg = w[3];
+        result.sampler = w[4];
+        result.scheduler = w[5];
+      }
+      if (/CheckpointLoader/i.test(t) && w[0]) result.model = w[0];
+      if (/LoraLoader/i.test(t) && w[0]) result.loras.push(w[0]);
+    }
+    if (texts[0]) result.positive = texts[0];
+    if (texts[1]) result.negative = texts[1];
+    return result;
+  }
+
+  function parseNovelAI(fields) {
+    const software = findField(fields, ["Software"]);
+    const comment = findField(fields, ["Comment"]);
+    const desc = findField(fields, ["Description"]);
+    const looks = (software && /novelai/i.test(software.text)) || (comment && /"uc"\s*:/.test(comment.text));
+    if (!looks) return null;
+    const json = comment ? tryJson(comment.text) : null;
+    return {
+      prompt: (json && (json.prompt || json.v4_prompt)) || (desc && desc.text) || "",
+      uc: (json && (json.uc || json.negative_prompt)) || "",
+      steps: json && json.steps,
+      scale: json && (json.scale || json.cfg_scale),
+      seed: json && json.seed,
+      sampler: json && json.sampler,
+      software: software ? software.text : "NovelAI",
+      raw: json || (comment && comment.text) || ""
+    };
+  }
+
+  function detectAi(fields) {
+    const parameters = findField(fields, ["parameters", "Parameters"]);
+    const promptField = findField(fields, ["prompt"]);
+    const workflowField = findField(fields, ["workflow"]);
+    const nai = parseNovelAI(fields);
+    if (promptField || workflowField) {
+      const promptJson = promptField ? tryJson(promptField.text) : null;
+      const workflowJson = workflowField ? tryJson(workflowField.text) : null;
+      const parsed = parseComfyPrompt(promptJson) || parseComfyWorkflow(workflowJson);
+      if (parsed) {
+        return { kind: "comfyui", label: "ComfyUI", parsed: parsed, promptJson: promptJson, workflowJson: workflowJson, workflowText: workflowField ? workflowField.text : (promptField ? promptField.text : "") };
+      }
+    }
+    if (parameters && /Steps:\s*|Sampler:\s*|Negative prompt:/i.test(parameters.text)) {
+      return { kind: "a1111", label: "Stable Diffusion / A1111 / Forge / Civitai", parsed: parseA1111(parameters.text) };
+    }
+    if (nai) return { kind: "novelai", label: "NovelAI", parsed: nai };
+    if (parameters) return { kind: "a1111", label: "Stable Diffusion parameters", parsed: parseA1111(parameters.text) };
+    return { kind: "generic", label: "Generic / 未识别为 AI 生图格式", parsed: null };
+  }
+
+  async function parseImageBytes(bytes, fileName, fileSize) {
+    const format = detectFormat(bytes);
+    let parsed;
+    if (format === "png") parsed = await parsePng(bytes);
+    else if (format === "webp") parsed = parseWebp(bytes);
+    else if (format === "jpeg") parsed = parseJpeg(bytes);
+    else throw new Error("仅支持 PNG / WebP / JPEG");
+    const ai = detectAi(parsed.fields);
+    return {
+      fileName: fileName || "image",
+      fileSize: fileSize || bytes.length,
+      format: format,
+      info: parsed.info,
+      fields: parsed.fields,
+      ai: ai,
+      bytes: bytes
+    };
+  }
+
+  function buildPngChunk(type, data) {
+    const out = new Uint8Array(12 + data.length);
+    writeU32be(out, 0, data.length);
+    out[4] = type.charCodeAt(0); out[5] = type.charCodeAt(1); out[6] = type.charCodeAt(2); out[7] = type.charCodeAt(3);
+    out.set(data, 8);
+    writeU32be(out, 8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  }
+
+  function encodeTextChunk(keyword, text) {
+    return buildPngChunk("tEXt", concatBytes([encodeLatin1(keyword), new Uint8Array([0]), encodeUtf8(text)]));
+  }
+
+  function stripPng(bytes) {
+    const chunks = parsePngChunks(bytes);
+    const kept = [bytes.subarray(0, 8)];
+    const removed = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (PNG_STRIP[c.type]) {
+        removed.push(c.type);
+        continue;
+      }
+      kept.push(bytes.subarray(c.offset, c.offset + 12 + c.length));
+    }
+    return { bytes: concatBytes(kept), removed: removed, mime: "image/png", ext: "png" };
+  }
+
+  function stripJpeg(bytes) {
+    const parts = [bytes.subarray(0, 2)];
+    const removed = [];
+    let o = 2;
+    while (o + 3 < bytes.length) {
+      if (bytes[o] !== 0xFF) { parts.push(bytes.subarray(o)); break; }
+      let markerPos = o;
+      while (o < bytes.length && bytes[o] === 0xFF) o++;
+      const marker = bytes[o++];
+      if (marker === 0xDA) { parts.push(bytes.subarray(markerPos)); break; }
+      if (marker === 0xD9) { parts.push(bytes.subarray(markerPos, o)); break; }
+      if (marker === 0xD8 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0x01) {
+        parts.push(bytes.subarray(markerPos, o));
+        continue;
+      }
+      const len = u16be(bytes, o);
+      const end = o + len;
+      if (JPEG_STRIP[marker]) removed.push(marker === 0xFE ? "COM" : (marker === 0xE1 ? "APP1" : "APP13"));
+      else parts.push(bytes.subarray(markerPos, end));
+      o = end;
+    }
+    return { bytes: concatBytes(parts), removed: removed, mime: "image/jpeg", ext: "jpg" };
+  }
+
+  function stripWebp(bytes) {
+    const parsed = parseWebp(bytes);
+    const kept = [];
+    const removed = [];
+    for (let i = 0; i < parsed.chunks.length; i++) {
+      const c = parsed.chunks[i];
+      if (c.type === "EXIF" || c.type === "XMP ") { removed.push(c.type.trim()); continue; }
+      let data = c.data;
+      if (c.type === "VP8X" && data.length) {
+        data = new Uint8Array(data);
+        data[0] = data[0] & ~0x08 & ~0x04;
+      }
+      const pad = data.length & 1;
+      const chunk = new Uint8Array(8 + data.length + pad);
+      chunk[0] = c.type.charCodeAt(0); chunk[1] = c.type.charCodeAt(1); chunk[2] = c.type.charCodeAt(2); chunk[3] = c.type.charCodeAt(3);
+      writeU32le(chunk, 4, data.length);
+      chunk.set(data, 8);
+      kept.push(chunk);
+    }
+    const body = concatBytes(kept);
+    const out = new Uint8Array(12 + body.length);
+    out.set(encodeLatin1("RIFF"), 0);
+    writeU32le(out, 4, 4 + body.length);
+    out.set(encodeLatin1("WEBP"), 8);
+    out.set(body, 12);
+    return { bytes: out, removed: removed, mime: "image/webp", ext: "webp" };
+  }
+
+  function stripMetadata(bytes) {
+    const format = detectFormat(bytes);
+    if (format === "png") return stripPng(bytes);
+    if (format === "jpeg") return stripJpeg(bytes);
+    if (format === "webp") return stripWebp(bytes);
+    throw new Error("仅支持 PNG / WebP / JPEG");
+  }
+
+  function injectPngText(pngBytes, entries) {
+    const chunks = parsePngChunks(pngBytes);
+    const parts = [pngBytes.subarray(0, 8)];
+    for (let i = 0; i < chunks.length; i++) {
+      if (chunks[i].type === "IEND") {
+        for (let j = 0; j < entries.length; j++) parts.push(encodeTextChunk(entries[j][0], entries[j][1]));
+      }
+      parts.push(pngBytes.subarray(chunks[i].offset, chunks[i].offset + 12 + chunks[i].length));
+    }
+    return concatBytes(parts);
+  }
+
+  function canvasToPngBytes(canvas) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (!blob) return reject(new Error("canvas PNG 失败"));
+        blob.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); }, reject);
+      }, "image/png");
+    });
+  }
+
+  function drawPortrait(kind) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512; canvas.height = 768;
+    const ctx = canvas.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 512, 768);
+    if (kind === "comfy") { g.addColorStop(0, "#7dd3fc"); g.addColorStop(1, "#f9a8d4"); }
+    else { g.addColorStop(0, "#fde68a"); g.addColorStop(1, "#93c5fd"); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 768);
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.beginPath(); ctx.arc(420, 90, 70, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = kind === "comfy" ? "#1e3a5f" : "#7c2d12";
+    ctx.beginPath(); ctx.ellipse(256, 250, 118, 150, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8d7c4";
+    ctx.beginPath(); ctx.ellipse(256, 268, 92, 112, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1f2937";
+    ctx.beginPath(); ctx.ellipse(222, 258, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(290, 258, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#9f1239"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(256, 300, 28, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = kind === "comfy" ? "#0f766e" : "#1d4ed8";
+    ctx.beginPath(); ctx.moveTo(150, 430); ctx.quadraticCurveTo(256, 390, 362, 430); ctx.lineTo(390, 768); ctx.lineTo(122, 768); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(kind === "comfy" ? "ComfyUI Sample" : "A1111 Sample", 28, 56);
+    ctx.font = "18px sans-serif";
+    ctx.fillText("local PNG + tEXt metadata", 28, 84);
+    return canvas;
+  }
+
+  function comfySampleGraph() {
+    return {
+      "3": { class_type: "KSampler", inputs: { seed: 20261227, steps: 28, cfg: 6.5, sampler_name: "euler", scheduler: "normal", denoise: 1, model: ["4", 0], positive: ["6", 0], negative: ["7", 0], latent_image: ["5", 0] } },
+      "4": { class_type: "CheckpointLoaderSimple", inputs: { ckpt_name: "realisticPortrait_v8.safetensors" } },
+      "5": { class_type: "EmptyLatentImage", inputs: { width: 512, height: 768, batch_size: 1 } },
+      "6": { class_type: "CLIPTextEncode", inputs: { text: "cinematic portrait of an adult fictional woman, soft window light, detailed eyes, clean background", clip: ["4", 1] } },
+      "7": { class_type: "CLIPTextEncode", inputs: { text: "blurry, extra fingers, low quality, watermark", clip: ["4", 1] } },
+      "8": { class_type: "VAEDecode", inputs: { samples: ["3", 0], vae: ["4", 2] } },
+      "9": { class_type: "SaveImage", inputs: { filename_prefix: "ComfyUI", images: ["8", 0] } }
+    };
+  }
+
+  function comfySampleWorkflow() {
+    return {
+      last_node_id: 9,
+      last_link_id: 8,
+      nodes: [
+        { id: 4, type: "CheckpointLoaderSimple", widgets_values: ["realisticPortrait_v8.safetensors"] },
+        { id: 6, type: "CLIPTextEncode", widgets_values: ["cinematic portrait of an adult fictional woman, soft window light, detailed eyes, clean background"] },
+        { id: 7, type: "CLIPTextEncode", widgets_values: ["blurry, extra fingers, low quality, watermark"] },
+        { id: 3, type: "KSampler", widgets_values: [20261227, "fixed", 28, 6.5, "euler", "normal", 1] },
+        { id: 5, type: "EmptyLatentImage", widgets_values: [512, 768, 1] },
+        { id: 9, type: "SaveImage", widgets_values: ["ComfyUI"] }
+      ],
+      links: []
+    };
+  }
+
+  async function buildSamplePng(kind) {
+    const canvas = drawPortrait(kind);
+    const png = await canvasToPngBytes(canvas);
+    if (kind === "comfy") {
+      return injectPngText(png, [
+        ["prompt", JSON.stringify(comfySampleGraph())],
+        ["workflow", JSON.stringify(comfySampleWorkflow())]
+      ]);
+    }
+    const parameters = [
+      "photoreal portrait of an adult fictional woman, studio light, 85mm lens, natural skin texture",
+      "Negative prompt: blurry, deformed hands, extra fingers, watermark, text",
+      "Steps: 24, Sampler: DPM++ 2M Karras, CFG scale: 7, Seed: 88442211, Size: 512x768, Model hash: a1b2c3d4e5, Model: portraitMix_v7, Lora hashes: \"detailTweaker: 112233\", Version: v1.10.1"
+    ].join("\n");
+    return injectPngText(png, [["parameters", parameters]]);
+  }
+
+  const state = { result: null, objectUrl: null };
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(okMsg);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+      toast(okMsg);
+    }
+  }
+
+  function downloadBytes(bytes, name, mime) {
+    const blob = new Blob([bytes], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  function renderPills(params) {
+    const keys = Object.keys(params || {});
+    if (!keys.length) return "";
+    return '<div class="pills">' + keys.map(function (k) {
+      return '<span class="pill"><b>' + escapeHtml(k) + "</b> " + escapeHtml(params[k]) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function promptCard(title, text, copyLabel) {
+    const id = "copy_" + Math.random().toString(36).slice(2);
+    setTimeout(function () {
+      const btn = document.getElementById(id);
+      if (btn) btn.onclick = function () { copyText(text || "", copyLabel); };
+    }, 0);
+    return '<div class="section"><h3>' + escapeHtml(title) + '</h3><div class="prompt">' + escapeHtml(text || "（空）") +
+      '</div><div class="row"><button class="btn" id="' + id + '" type="button">复制</button></div></div>';
+  }
+
+  function renderResult(result) {
+    state.result = result;
+    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("stripBox").classList.add("hidden");
+    if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+    state.objectUrl = URL.createObjectURL(new Blob([result.bytes], { type: result.format === "jpeg" ? "image/jpeg" : ("image/" + result.format) }));
+    document.getElementById("preview").src = state.objectUrl;
+    document.getElementById("fileStats").innerHTML = [
+      ["文件", result.fileName],
+      ["格式", result.info.format],
+      ["分辨率", (result.info.width || "?") + " × " + (result.info.height || "?")],
+      ["大小", formatBytes(result.fileSize)],
+      ["色彩", result.info.color || "—"],
+      ["元数据字段", String(result.fields.length)]
+    ].map(function (x) { return '<div class="stat"><b>' + escapeHtml(x[1]) + "</b><span>" + escapeHtml(x[0]) + "</span></div>"; }).join("");
+
+    const ai = result.ai;
+    let banner = "";
+    let panel = "";
+    if (ai.kind === "generic" && !result.fields.length) {
+      banner = '<div class="clean">未检测到隐藏 Prompt / EXIF 元数据（图很干净）</div>';
+    } else {
+      banner = '<div class="' + (ai.kind === "generic" ? "warn" : "clean") + '">识别结果：' + escapeHtml(ai.label) + "</div>";
+    }
+
+    if (ai.kind === "a1111") {
+      panel += promptCard("正向 Prompt", ai.parsed.positive, "已复制正向 Prompt");
+      panel += promptCard("负向 Prompt", ai.parsed.negative, "已复制负向 Prompt");
+      panel += '<div class="section"><h3>生成参数</h3>' + renderPills(ai.parsed.params) + "</div>";
+    } else if (ai.kind === "comfyui") {
+      const p = ai.parsed;
+      panel += promptCard("正向 Prompt", p.positive, "已复制正向 Prompt");
+      panel += promptCard("负向 Prompt", p.negative, "已复制负向 Prompt");
+      panel += '<div class="section"><h3>KSampler / 模型</h3>' + renderPills({
+        Model: p.model || "—", Seed: p.seed, Steps: p.steps, CFG: p.cfg, Sampler: p.sampler, Scheduler: p.scheduler, Nodes: p.nodeCount, LoRA: (p.loras || []).join(", ") || "—"
+      }) + "</div>";
+      const jsonText = ai.workflowText || "";
+      panel += '<div class="section"><details><summary>ComfyUI JSON 查看器</summary><pre class="json">' + escapeHtml(prettyJson(jsonText)) + "</pre></details>";
+      panel += '<div class="row"><button class="btn" id="exportWf" type="button">导出 ComfyUI Workflow JSON</button></div></div>';
+      setTimeout(function () {
+        const btn = document.getElementById("exportWf");
+        if (btn) btn.onclick = function () {
+          downloadBytes(encodeUtf8(prettyJson(jsonText)), "comfyui-workflow.json", "application/json");
+          toast("已导出 ComfyUI Workflow JSON");
+        };
+      }, 0);
+    } else if (ai.kind === "novelai") {
+      const p = ai.parsed;
+      panel += promptCard("Prompt", p.prompt, "已复制正向 Prompt");
+      panel += promptCard("Undesired Content / uc", p.uc, "已复制负向 Prompt");
+      panel += '<div class="section"><h3>NovelAI 参数</h3>' + renderPills({
+        Steps: p.steps, Scale: p.scale, Seed: p.seed, Sampler: p.sampler, Software: p.software
+      }) + "</div>";
+    }
+
+    document.getElementById("detectBanner").innerHTML = banner;
+    document.getElementById("aiPanel").innerHTML = panel;
+
+    if (!result.fields.length) {
+      document.getElementById("rawFields").innerHTML = '<div class="clean">没有可显示的文本 / EXIF / XMP 字段。</div>';
+    } else {
+      document.getElementById("rawFields").innerHTML = "<table><thead><tr><th>来源</th><th>字段</th><th>内容</th></tr></thead><tbody>" +
+        result.fields.map(function (f) {
+          const text = String(f.text || "");
+          const shown = text.length > 400 ? text.slice(0, 400) + "…" : text;
+          return "<tr><td>" + escapeHtml(f.source) + "</td><td class='k'>" + escapeHtml(f.keyword) + "</td><td class='v'>" + escapeHtml(shown) + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+  }
+
+  function prettyJson(text) {
+    const obj = tryJson(text);
+    return obj ? JSON.stringify(obj, null, 2) : String(text || "");
+  }
+
+  async function handleBytes(bytes, name) {
+    const result = await parseImageBytes(bytes, name, bytes.length);
+    renderResult(result);
+    return result;
+  }
+
+  async function handleFile(file) {
+    const buf = await file.arrayBuffer();
+    return handleBytes(new Uint8Array(buf), file.name);
+  }
+
+  async function runStrip() {
+    if (!state.result) return;
+    const before = state.result.bytes;
+    const beforeFields = state.result.fields.length;
+    const stripped = stripMetadata(before);
+    const afterParsed = await parseImageBytes(stripped.bytes, "clean." + stripped.ext, stripped.bytes.length);
+    downloadBytes(stripped.bytes, (state.result.fileName.replace(/\.[^.]+$/, "") || "image") + "-clean." + stripped.ext, stripped.mime);
+    const box = document.getElementById("stripBox");
+    box.classList.remove("hidden");
+    box.innerHTML = "<b>去隐痕完成</b><br>清理前 " + formatBytes(before.length) + " → 清理后 " + formatBytes(stripped.bytes.length) +
+      "<br>移除元数据字段 " + beforeFields + " 个，剩余 " + afterParsed.fields.length + " 个" +
+      "<br>移除容器块：" + (stripped.removed.length ? stripped.removed.join(", ") : "无");
+    toast("已导出无元数据干净图");
+    return { stripped: stripped, afterParsed: afterParsed, beforeFields: beforeFields };
+  }
+
+  const drop = document.getElementById("drop");
+  const fileInput = document.getElementById("file");
+  drop.addEventListener("click", function (e) {
+    if (e.target.closest("button")) return;
+    fileInput.click();
+  });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f).catch(function (err) { toast(err.message || "解析失败"); });
+  });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]).catch(function (err) { toast(err.message || "解析失败"); });
+  });
+  document.getElementById("sampleComfy").addEventListener("click", function (e) {
+    e.stopPropagation();
+    buildSamplePng("comfy").then(function (bytes) { return handleBytes(bytes, "sample-comfyui.png"); }).catch(function (err) { toast(err.message || "示例生成失败"); });
+  });
+  document.getElementById("sampleSd").addEventListener("click", function (e) {
+    e.stopPropagation();
+    buildSamplePng("sd").then(function (bytes) { return handleBytes(bytes, "sample-a1111.png"); }).catch(function (err) { toast(err.message || "示例生成失败"); });
+  });
+  document.getElementById("stripBtn").addEventListener("click", function () {
+    runStrip().catch(function (err) { toast(err.message || "清理失败"); });
+  });
+
+  window.AIImagePromptInspector = {
+    crc32: crc32,
+    parseImageBytes: parseImageBytes,
+    stripMetadata: stripMetadata,
+    buildSamplePng: buildSamplePng,
+    injectPngText: injectPngText,
+    parseA1111: parseA1111,
+    detectFormat: detectFormat,
+    handleBytes: handleBytes,
+    runStrip: runStrip
+  };
+})();
+</script>
+</body>
+</html>
