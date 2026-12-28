@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke タグチェッカー</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.6}
+textarea{width:100%;height:150px;font-size:16px;padding:10px;box-sizing:border-box}
+select,button{font-size:16px;padding:8px 14px;margin:8px 8px 8px 0}
+#out{background:#f4f4f5;border-radius:10px;padding:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Joke タグチェッカー</h1>
+<p>投稿文を貼るだけで、ハッシュタグの数・重複・長すぎるタグをその場でチェックします。登録なし、アップロードなし、全部このページの中で計算します。</p>
+<label>プラットフォーム目安：
+<select id="platform">
+<option value="3">X（目安 3個まで）</option>
+<option value="5" selected>抖音 / 快手（目安 5個まで）</option>
+<option value="10">小红书（目安 10個まで）</option>
+<option value="5">微博（目安 5個まで）</option>
+</select></label>
+<textarea id="text" placeholder="例：無料で使えるAIツール見つけた #AIツール #無料 #AIツール #動画編集"></textarea>
+<br>
+<button onclick="run()">チェックする</button>
+<button onclick="sample()">例を入れる</button>
+<div id="out">結果がここに出ます。</div>
+<script>
+function analyze(text, limit){
+  var tags = text.match(/#[^\s#、。！？,.!?]+/g) || [];
+  var seen = {}, dups = [];
+  tags.forEach(function(t){
+    var k = t.toLowerCase();
+    if(seen[k] && dups.indexOf(t) < 0) dups.push(t);
+    seen[k] = true;
+  });
+  var uniq = Object.keys(seen);
+  var long = tags.filter(function(t){ return t.length > 16; });
+  var msgs = [];
+  msgs.push("タグ総数：" + tags.length + "個（重複を除くと " + uniq.length + "個）");
+  if(tags.length === 0) msgs.push("⚠️ タグがありません。テーマに合うタグを2〜3個足しましょう。");
+  if(tags.length > limit) msgs.push("⚠️ 目安（" + limit + "個）より " + (tags.length - limit) + "個多いです。関係の薄いものから削りましょう。");
+  else if(tags.length > 0) msgs.push("✅ 数は目安の範囲内です。");
+  if(dups.length) msgs.push("⚠️ 重複タグ：" + dups.join("、") + "（1回で十分です）");
+  if(long.length) msgs.push("⚠️ 長すぎるタグ：" + long.join("、") + "（短い言葉に分けると検索で見つかりやすくなります）");
+  var body = text.replace(/#[^\s#、。！？,.!?]+/g, "").trim();
+  msgs.push("本文の文字数（タグ除く）：" + body.length + "文字");
+  if(body.length > 0 && body.length < 10) msgs.push("⚠️ 本文が短すぎます。何がすごいのか一言足しましょう。");
+  return msgs.join("\n");
+}
+function run(){
+  var limit = parseInt(document.getElementById("platform").value, 10);
+  document.getElementById("out").textContent =
+    analyze(document.getElementById("text").value, limit);
+}
+function sample(){
+  document.getElementById("text").value =
+    "無料で使えるAIツール見つけた、登録なしで動画が作れる #AIツール #無料 #AIツール #動画編集 #副業 #おすすめ #便利 #保存版";
+  run();
+}
+</script>
+</body>
+</html>
