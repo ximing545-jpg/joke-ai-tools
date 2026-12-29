@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke 動画セグメント計画表</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.6}
+label{display:block;margin:12px 0 4px}
+input{font-size:16px;padding:8px;width:160px;box-sizing:border-box}
+button{font-size:16px;padding:8px 14px;margin:14px 8px 8px 0}
+#out{background:#f4f4f5;border-radius:10px;padding:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Joke 動画セグメント計画表</h1>
+<p>AI動画は1回で作れる長さに上限があります。作りたい全体の長さと、1段の長さを入れるだけで、何段に割ればいいか、各段の開始・終了時刻、最後の段が短すぎないかをその場で計算します。登録なし、アップロードなし、全部このページの中で計算します。</p>
+<label>全体の長さ（秒）<br><input id="total" type="number" value="60" min="1"></label>
+<label>1段の長さ（秒）<br><input id="seg" type="number" value="15" min="1"></label>
+<button onclick="run()">計画表を作る</button>
+<button onclick="sample()">例を入れる（50秒を15秒ずつ）</button>
+<button onclick="copyOut()">結果をコピー</button>
+<div id="out">結果がここに出ます。</div>
+<script>
+function fmt(s){
+  var m = Math.floor(s / 60), r = Math.round(s - m * 60);
+  if(r === 60){ m += 1; r = 0; }
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+function plan(total, seg){
+  if(!(total > 0) || !(seg > 0)) return "⚠️ 全体の長さと1段の長さは、どちらも0より大きい数を入れてください。";
+  var n = Math.ceil(total / seg);
+  var last = total - (n - 1) * seg;
+  var lines = [];
+  lines.push("全体 " + total + "秒（" + fmt(total) + "）を " + seg + "秒ずつに割ると、全部で " + n + "段です。生成は最低 " + n + "回必要です。");
+  for(var i = 0; i < n; i++){
+    var start = i * seg, end = Math.min(start + seg, total);
+    var note = i === 0 ? "最初の段。基準になる人物・服装・背景をここで決める" : "前段の最後のフレームから続ける";
+    lines.push("第" + (i + 1) + "段 " + fmt(start) + "〜" + fmt(end) + "（" + (end - start) + "秒）： " + note);
+  }
+  if(n > 1 && last < seg * 0.4){
+    var even = Math.round((total / n) * 10) / 10;
+    lines.push("⚠️ 最後の段が " + last + "秒しかありません。短すぎる段は人物や服装がずれやすいので、全体を " + n + "段に均等割り（1段 約" + even + "秒）にするか、全体を " + ((n - 1) * seg) + "秒に縮めるのがおすすめです。");
+  } else if(n > 1){
+    lines.push("✅ 最後の段は " + last + "秒で、短すぎません。このまま割って大丈夫です。");
+  } else {
+    lines.push("✅ 1段で収まります。つなぎ目がないので、人物も服装も一番安定します。");
+  }
+  lines.push("つなぐ順番：第1段から順に生成し、各段の最後のフレームを次の段の開始に使ってください。段ごとにモデルや基準画像を変えると、同じ人物に見えなくなります。");
+  return lines.join("\n");
+}
+function run(){
+  var total = parseFloat(document.getElementById("total").value);
+  var seg = parseFloat(document.getElementById("seg").value);
+  document.getElementById("out").textContent = plan(total, seg);
+}
+function sample(){
+  document.getElementById("total").value = 50;
+  document.getElementById("seg").value = 15;
+  run();
+}
+function copyOut(){
+  var t = document.getElementById("out").textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+}
+run();
+</script>
+</body>
+</html>
