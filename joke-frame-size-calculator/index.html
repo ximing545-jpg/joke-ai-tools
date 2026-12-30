@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joke 画面サイズ計算</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.6}
+label{display:block;margin:12px 0 4px}
+input,select{font-size:16px;padding:8px;width:200px;box-sizing:border-box}
+button{font-size:16px;padding:8px 14px;margin:14px 8px 8px 0}
+#out{background:#f4f4f5;border-radius:10px;padding:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Joke 画面サイズ計算</h1>
+<p>AI画像・AI動画を作る前に、縦横比と長い辺から実際のピクセル数を決める無料ツールです。動画で必要な偶数サイズに丸め、総ピクセル数と用途の目安も出します。登録なし、アップロードなし、全部このページの中で計算します。</p>
+<label>縦横比<br>
+<select id="ratio">
+<option value="9:16" selected>9:16（縦動画）</option>
+<option value="16:9">16:9（横動画）</option>
+<option value="1:1">1:1（正方形）</option>
+<option value="4:5">4:5（縦投稿）</option>
+<option value="3:4">3:4（縦写真）</option>
+<option value="2:3">2:3（ポスター）</option>
+</select></label>
+<label>長い辺（ピクセル）<br><input id="long" type="number" value="1920" min="16"></label>
+<button onclick="run()">サイズを計算する</button>
+<button onclick="sample()">例を入れる（4:5・1350）</button>
+<button onclick="copyOut()">結果をコピー</button>
+<div id="out">結果がここに出ます。</div>
+<script>
+function even(n){ return Math.max(2, Math.round(n / 2) * 2); }
+function calc(ratio, longSide){
+  var p = ratio.split(":");
+  var rw = parseFloat(p[0]), rh = parseFloat(p[1]);
+  if(!(rw > 0) || !(rh > 0) || !(longSide >= 16)) return "⚠️ 長い辺は16以上の数を入れてください。";
+  var w, h;
+  if(rw >= rh){ w = even(longSide); h = even(longSide * rh / rw); }
+  else { h = even(longSide); w = even(longSide * rw / rh); }
+  var mp = (w * h / 1000000).toFixed(2);
+  var use = w < h ? "縦向き：縦動画・縦投稿向き" : (w > h ? "横向き：横動画・サムネイル向き" : "正方形：プロフィール・正方形投稿向き");
+  var lines = [];
+  lines.push("縦横比 " + ratio + "、長い辺 " + longSide + "px → " + w + " × " + h + " px です。");
+  lines.push("総ピクセル数：約 " + mp + " メガピクセル（" + (w * h).toLocaleString("ja-JP") + " px）");
+  lines.push("向き：" + use);
+  lines.push("✅ 幅も高さも偶数に丸め済みなので、動画の書き出しでもそのまま使えます。");
+  if(longSide > 4096) lines.push("⚠️ 長い辺が4096pxを超えています。生成サービスによっては上限を超えたり、クレジット消費が増えたりします。まず1920px前後で試すのがおすすめです。");
+  else if(longSide < 720) lines.push("⚠️ 長い辺が720px未満です。スマホの全画面ではぼやけて見えることがあります。");
+  lines.push("使い方：生成サービスのサイズ欄に " + w + " × " + h + " を入れるか、カスタムサイズが無い場合は一番近い縦横比を選んでください。");
+  return lines.join("\n");
+}
+function run(){
+  document.getElementById("out").textContent = calc(document.getElementById("ratio").value, parseFloat(document.getElementById("long").value));
+}
+function sample(){
+  document.getElementById("ratio").value = "4:5";
+  document.getElementById("long").value = 1350;
+  run();
+}
+function copyOut(){
+  var t = document.getElementById("out").textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+}
+run();
+</script>
+</body>
+</html>
