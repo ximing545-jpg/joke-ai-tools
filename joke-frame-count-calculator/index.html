@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke フレーム数計算ツール</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1f2328}
+h1{font-size:28px}label{display:block;margin:16px 0 4px;font-weight:600}
+input,select{font-size:17px;padding:10px;width:100%;box-sizing:border-box;border:1px solid #d0d7de;border-radius:8px}
+button{font-size:17px;padding:11px 18px;margin:18px 8px 0 0;border:0;border-radius:8px;background:#0969da;color:#fff;cursor:pointer}
+button.sub{background:#eaeef2;color:#1f2328}
+#out{margin-top:22px;padding:16px;background:#f6f8fa;border-radius:10px;white-space:pre-wrap;min-height:24px}
+.note{color:#57606a;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Joke フレーム数計算ツール</h1>
+<p>動画の長さ（秒）とfpsから、総フレーム数とタイムコードの目安を出します。AI動画の生成指定、字幕の開始位置、編集ソフトの尺合わせに使えます。登録不要、入力はブラウザの外に送信されません。</p>
+<label for="sec">動画の長さ（秒）</label>
+<input id="sec" type="number" min="0" step="0.1" value="15">
+<label for="fps">fps（1秒あたりのフレーム数）</label>
+<select id="fps">
+<option value="24">24 fps（映画風）</option>
+<option value="25">25 fps</option>
+<option value="30" selected>30 fps（スマホ・SNS標準）</option>
+<option value="60">60 fps（なめらか）</option>
+</select>
+<label for="seg">1カットの長さ（秒・任意）</label>
+<input id="seg" type="number" min="0" step="0.1" value="3">
+<div>
+<button id="calc">フレーム数を計算する</button>
+<button id="example" class="sub">例を入れる</button>
+<button id="copy" class="sub">結果をコピー</button>
+</div>
+<div id="out">「フレーム数を計算する」を押してください。</div>
+<p class="note">フレーム数は四捨五入しています。編集ソフトによっては最後の1フレームの数え方が違うことがあります。</p>
+<script>
+function calcFrames(sec, fps, seg) {
+  if (!isFinite(sec) || sec <= 0) return {error: "動画の長さは0より大きい秒数を入れてください。"};
+  if (!isFinite(fps) || fps <= 0) return {error: "fpsを選んでください。"};
+  if (sec > 86400) return {error: "長すぎます。86400秒（24時間）以内で入れてください。"};
+  var total = Math.round(sec * fps);
+  var wholeSec = Math.floor(sec);
+  var remFrames = Math.round((sec - wholeSec) * fps);
+  if (remFrames >= fps) { wholeSec += 1; remFrames -= fps; }
+  var mm = String(Math.floor(wholeSec / 60)).padStart(2, "0");
+  var ss = String(wholeSec % 60).padStart(2, "0");
+  var ff = String(remFrames).padStart(2, "0");
+  var result = {total: total, timecode: mm + ":" + ss + ":" + ff, sec: sec, fps: fps};
+  if (isFinite(seg) && seg > 0) {
+    result.segFrames = Math.round(seg * fps);
+    result.segCount = Math.ceil(sec / seg);
+  }
+  return result;
+}
+function show() {
+  var sec = parseFloat(document.getElementById("sec").value);
+  var fps = parseFloat(document.getElementById("fps").value);
+  var seg = parseFloat(document.getElementById("seg").value);
+  var r = calcFrames(sec, fps, seg);
+  var out = document.getElementById("out");
+  if (r.error) { out.textContent = "エラー：" + r.error; return; }
+  var text = r.sec + "秒 × " + r.fps + "fps = 合計 " + r.total + " フレーム\n"
+    + "タイムコードの目安：" + r.timecode + "（分:秒:フレーム）";
+  if (r.segFrames) {
+    text += "\n1カット " + seg + "秒 = " + r.segFrames + " フレーム、全部で約 " + r.segCount + " カット分です。";
+  }
+  out.textContent = text;
+}
+document.getElementById("calc").addEventListener("click", show);
+document.getElementById("example").addEventListener("click", function () {
+  document.getElementById("sec").value = 15;
+  document.getElementById("fps").value = "30";
+  document.getElementById("seg").value = 3;
+  show();
+});
+document.getElementById("copy").addEventListener("click", function () {
+  var t = document.getElementById("out").textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(t);
+});
+</script>
+</body>
+</html>
