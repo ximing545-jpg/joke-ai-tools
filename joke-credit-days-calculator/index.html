@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke クレジット何日持つ計算ツール</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1f2328}
+h1{font-size:28px}label{display:block;margin:16px 0 4px;font-weight:600}
+input{font-size:17px;padding:10px;width:100%;box-sizing:border-box;border:1px solid #d0d7de;border-radius:8px}
+button{font-size:17px;padding:11px 18px;margin:18px 8px 0 0;border:0;border-radius:8px;background:#0969da;color:#fff;cursor:pointer}
+button.sub{background:#eaeef2;color:#1f2328}
+#out{margin-top:22px;padding:16px;background:#f6f8fa;border-radius:10px;white-space:pre-wrap;min-height:24px}
+.note{color:#57606a;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Joke クレジット何日持つ計算ツール</h1>
+<p>無料クレジットやポイントが、1日何回生成したら何日持つかを計算します。生成を始める前に上限を決めて、気づいたら全部溶けていた、を防ぐための道具です。登録不要、入力はブラウザの外に送信されません。</p>
+<label for="balance">今あるクレジット（ポイント）</label>
+<input id="balance" type="number" min="0" step="1" value="1000">
+<label for="cost">1回の生成で減るクレジット</label>
+<input id="cost" type="number" min="0" step="1" value="50">
+<label for="perday">1日に生成する回数</label>
+<input id="perday" type="number" min="0" step="1" value="4">
+<label for="daily">毎日もらえるクレジット（任意・なければ0）</label>
+<input id="daily" type="number" min="0" step="1" value="0">
+<div>
+<button id="calc">何日持つか計算する</button>
+<button id="example" class="sub">例を入れる</button>
+<button id="copy" class="sub">結果をコピー</button>
+</div>
+<div id="out">「何日持つか計算する」を押してください。</div>
+<p class="note">失敗した生成でもクレジットが減るサービスがあります。まず1回だけ試して、実際にいくつ減ったかを見てから1日の回数を決めてください。</p>
+<script>
+function calcCreditDays(balance, cost, perday, daily) {
+  if (!isFinite(balance) || balance < 0) return {error: "今あるクレジットは0以上の数を入れてください。"};
+  if (!isFinite(cost) || cost <= 0) return {error: "1回の生成で減るクレジットは0より大きい数を入れてください。"};
+  if (!isFinite(perday) || perday <= 0) return {error: "1日に生成する回数は0より大きい数を入れてください。"};
+  if (!isFinite(daily) || daily < 0) daily = 0;
+  var totalRuns = Math.floor(balance / cost);
+  var leftover = balance - totalRuns * cost;
+  var dailyUse = cost * perday;
+  var netDaily = dailyUse - daily;
+  var result = {totalRuns: totalRuns, leftover: leftover, dailyUse: dailyUse, netDaily: netDaily};
+  if (netDaily <= 0) {
+    result.days = Infinity;
+    result.sustainable = true;
+  } else {
+    result.days = Math.floor(balance / netDaily);
+    result.sustainable = false;
+    result.remainAfterDays = balance - result.days * netDaily;
+  }
+  if (result.days < 7 && !result.sustainable) {
+    result.suggestedPerDay = Math.max(1, Math.floor(balance / (7 * cost)));
+  }
+  return result;
+}
+function show() {
+  var balance = parseFloat(document.getElementById("balance").value);
+  var cost = parseFloat(document.getElementById("cost").value);
+  var perday = parseFloat(document.getElementById("perday").value);
+  var daily = parseFloat(document.getElementById("daily").value);
+  var r = calcCreditDays(balance, cost, perday, daily);
+  var out = document.getElementById("out");
+  if (r.error) { out.textContent = "エラー：" + r.error; return; }
+  var text = "合計で約 " + r.totalRuns + " 回生成できます（余り " + r.leftover + " クレジット）。\n"
+    + "1日の消費：" + r.dailyUse + " クレジット";
+  if (r.sustainable) {
+    text += "\n毎日の補充でまかなえるので、このペースなら減りません。";
+  } else {
+    text += "\nこのペースだと約 " + r.days + " 日持ちます（" + r.days + "日後の残り約 " + r.remainAfterDays + " クレジット）。";
+    if (r.suggestedPerDay) {
+      text += "\n警告：1週間持ちません。7日持たせるなら1日 " + r.suggestedPerDay + " 回までに抑えてください。";
+    }
+  }
+  out.textContent = text;
+}
+document.getElementById("calc").addEventListener("click", show);
+document.getElementById("example").addEventListener("click", function () {
+  document.getElementById("balance").value = 1000;
+  document.getElementById("cost").value = 50;
+  document.getElementById("perday").value = 4;
+  document.getElementById("daily").value = 0;
+  show();
+});
+document.getElementById("copy").addEventListener("click", function () {
+  var t = document.getElementById("out").textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(t);
+});
+</script>
+</body>
+</html>
