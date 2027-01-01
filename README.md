@@ -1495,3 +1495,13 @@ AI動画や編集で「15秒って何フレーム？」と迷う場面向けに�
 - 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
 
 最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-frame-count-calculator/index.html 。明日も別の無料ツールを更新します。
+
+
+## Sybil 与 AMD Token Factory：免费调开源模型（2027-01-01）
+
+两个不用绑卡的免费入口，时效性强，资格和截止以官方页面为准：
+
+1. **Sybil**：71 个开源模型价格全为 Free，免费到北京时间 2027 年 1 月 2 日 01:00，之后没有免费档。注册后在 https://sybil.com/keys 建 key（只显示一次），接口为 OpenAI 兼容格式。
+2. **AMD Token Factory**：AMD 中国站控制台 18 个托管模型按每日点数额度免费调，不用绑卡，额度北京时间 0 点重置。入口：https://developer.amd.com.cn/radeon/tokenfactory
+
+⚠️ 注意：Sybil 免费请求可能被存储，私密内容不要贴；AMD 免费档为试用性质，超额会限流（429），不适合生产环境。
