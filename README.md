@@ -1554,3 +1554,12 @@ AI動画や編集で「15秒って何フレーム？」と迷う場面向けに�
 - 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
 
 最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-credit-days-calculator/index.html 。明日も別の無料ツールを更新します。
+
+
+## 3个不用先绑国外卡的免费API额度（2027-01-02核实官方价格页）
+
+1. **Deepgram** — 注册送 $200 免费额度、不过期，官方称约够 43,000 分钟 Nova-3 语音转文字，开始不用绑卡。额度用完后无卡会返回 402，不会自动扣费。https://deepgram.com/pricing
+2. **Exa** — Starter 免费档每月 $10 额度（约 2,500 次 Lite 搜索，次月1日重置、不累积），首个 team 完成引导再送一次性 $10。注意：官网说可能要求加卡做验证，但不用付款，介意者跳过。https://exa.ai/pricing
+3. **LlamaParse** — $0/月档每月 10,000 个免费 credits，PDF 解析转 Markdown；每页扣 1–25 credits 看档位。别开 auto-reload 自动充值。https://www.llamaindex.ai/pricing
+
+额度与资格以官方页面为准，注册前再看一眼价格页。
