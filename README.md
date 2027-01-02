@@ -1563,3 +1563,50 @@ AI動画や編集で「15秒って何フレーム？」と迷う場面向けに�
 3. **LlamaParse** — $0/月档每月 10,000 个免费 credits，PDF 解析转 Markdown；每页扣 1–25 credits 看档位。别开 auto-reload 自动充值。https://www.llamaindex.ai/pricing
 
 额度与资格以官方页面为准，注册前再看一眼价格页。
+
+
+## 2027-01-02 新ツール：Joke ファイル名一括生成ツール
+
+AI画像・AI動画を量産すると「image (3).png」だらけになって、どれが最新か分からなくなります。接頭辞・日付・キーワード・連番から、重ならないファイル名を一括で作る無料ツールを自作しました。登録不要、カード不要、インストール不要。ブラウザの中で動くので、入力はどこにも送信されません。
+
+自分でテストしてから公開しています：joke・20270102・cafe portrait・5個で `joke_20270102_cafe-portrait_001.png` から `005.png` まで、開始98で098・099・100と順番どおり、60個でフォルダ分けの警告、個数0や対象外の拡張子でエラー表示と、正しく動くことを確認済みです。
+
+ツール本体：https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-filename-generator/index.html
+リポジトリ全体：https://github.com/ximing545-jpg/joke-ai-tools
+
+### できること（5つ）
+
+- 接頭辞・日付・キーワード・連番を組み合わせてファイル名を一括生成します（最大200個）
+- 拡張子は png / jpg / webp / mp4 / mov に対応します
+- スペースや使えない文字（/ \ : * ? " < > |）は自動でハイフンに直します
+- 連番は3桁（001、002…）でそろえるので、名前順に並べたとき順番が崩れません
+- 50個を超えるとフォルダ分けの警告を出し、結果はワンクリックでコピーできます
+
+### 操作手順（6ステップ）
+
+1. リポジトリ https://github.com/ximing545-jpg/joke-ai-tools を開き、`joke-filename-generator/index.html` をダウンロードします（ツール直リンク：https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-filename-generator/index.html ）
+2. ダウンロードした `index.html` をダブルクリックして、ブラウザで開きます
+3. 接頭辞（例：joke）、日付（例：20270102）、キーワード（例：cafe portrait）を入れます
+4. 個数（1〜200）と連番の開始番号、拡張子を選びます
+5. 「ファイル名を作る」を押します。迷ったら「例を入れる」で5個分を試せます
+6. 「結果をコピー」で一覧をコピーし、生成物を保存するときに1つずつ名前として使います
+
+### 例（そのまま試せます）
+
+- joke / 20270102 / cafe portrait / 5個 / 開始1 / png → `joke_20270102_cafe-portrait_001.png` 〜 `joke_20270102_cafe-portrait_005.png`
+- 開始98・3個・mp4 → 098、099、100 と桁が増えても順番どおり
+- 60個 → 一覧は出ますが「フォルダを日付やテーマで分けるのがおすすめ」と警告が出ます
+- 個数0や201、拡張子が対象外 → エラー表示で直し方を案内します
+
+### ファイル説明
+
+- `joke-filename-generator/index.html`：単一ファイルのウェブページ。全部の機能がこの1ファイルに入っています
+- `joke-filename-generator/README.md`：このツールの説明
+
+### 注意
+
+- すでに同じ名前のファイルがあるフォルダでは上書きになるので、開始番号をずらすか日付を変えてください
+- 無料・オープンソースです。ダウンロード、改変、転載は自由です
+- 役に立ったら Star とフォローをお願いします。フォローしてくれたら、こちらもフォローしに行きます
+
+最後にもう一度：リポジトリ https://github.com/ximing545-jpg/joke-ai-tools 、ツール https://github.com/ximing545-jpg/joke-ai-tools/blob/main/joke-filename-generator/index.html 。明日も別の無料ツールを更新します。
