@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke ファイル名一括生成ツール</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1f2328}
+h1{font-size:28px}label{display:block;margin:16px 0 4px;font-weight:600}
+input,select{font-size:17px;padding:10px;width:100%;box-sizing:border-box;border:1px solid #d0d7de;border-radius:8px;background:#fff}
+button{font-size:17px;padding:11px 18px;margin:18px 8px 0 0;border:0;border-radius:8px;background:#0969da;color:#fff;cursor:pointer}
+button.sub{background:#eaeef2;color:#1f2328}
+#out{margin-top:22px;padding:16px;background:#f6f8fa;border-radius:10px;white-space:pre-wrap;min-height:24px;word-break:break-all}
+.note{color:#57606a;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Joke ファイル名一括生成ツール</h1>
+<p>AI画像・AI動画を量産すると「image (3).png」だらけになって、どれが最新か分からなくなります。接頭辞・日付・キーワード・連番から、重ならないファイル名を一括で作る無料ツールです。登録不要、入力はブラウザの外に送信されません。</p>
+<label for="prefix">接頭辞（例：joke）</label>
+<input id="prefix" type="text" value="joke">
+<label for="date">日付（任意・例：20270102）</label>
+<input id="date" type="text" value="20270102">
+<label for="keyword">キーワード（例：cafe portrait）</label>
+<input id="keyword" type="text" value="cafe portrait">
+<label for="count">何個作るか（1〜200）</label>
+<input id="count" type="number" min="1" max="200" step="1" value="5">
+<label for="start">連番の開始番号</label>
+<input id="start" type="number" min="0" step="1" value="1">
+<label for="ext">拡張子</label>
+<select id="ext">
+<option value="png" selected>png（画像）</option>
+<option value="jpg">jpg（画像）</option>
+<option value="webp">webp（画像）</option>
+<option value="mp4">mp4（動画）</option>
+<option value="mov">mov（動画）</option>
+</select>
+<div>
+<button id="calc">ファイル名を作る</button>
+<button id="example" class="sub">例を入れる</button>
+<button id="copy" class="sub">結果をコピー</button>
+</div>
+<div id="out">「ファイル名を作る」を押してください。</div>
+<p class="note">スペースや / \ : * ? " &lt; &gt; | のような使えない文字は自動でハイフンに直します。連番は3桁（001、002…）でそろえるので、フォルダで名前順に並べたとき順番が崩れません。</p>
+<script>
+function sanitizePart(s) {
+  return String(s == null ? "" : s).trim()
+    .replace(/[\s\/\\:*?"<>|]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+function generateNames(prefix, date, keyword, count, start, ext) {
+  var allowed = ["png", "jpg", "webp", "mp4", "mov"];
+  ext = String(ext || "").toLowerCase().replace(/^\./, "");
+  if (allowed.indexOf(ext) < 0) return {error: "拡張子は png / jpg / webp / mp4 / mov から選んでください。"};
+  if (!isFinite(count) || Math.floor(count) !== count || count < 1 || count > 200) {
+    return {error: "個数は1〜200の整数で入れてください。"};
+  }
+  if (!isFinite(start) || Math.floor(start) !== start || start < 0) {
+    return {error: "開始番号は0以上の整数で入れてください。"};
+  }
+  var parts = [sanitizePart(prefix), sanitizePart(date), sanitizePart(keyword)]
+    .filter(function (p) { return p.length > 0; });
+  if (parts.length === 0) return {error: "接頭辞・日付・キーワードのどれか1つは入れてください。"};
+  var base = parts.join("_");
+  var names = [];
+  for (var i = 0; i < count; i++) {
+    var num = String(start + i);
+    while (num.length < 3) num = "0" + num;
+    names.push(base + "_" + num + "." + ext);
+  }
+  var result = {names: names, base: base};
+  if (count > 50) result.warning = "50個を超えています。フォルダを日付やテーマで分けるのがおすすめです。";
+  return result;
+}
+function show() {
+  var r = generateNames(
+    document.getElementById("prefix").value,
+    document.getElementById("date").value,
+    document.getElementById("keyword").value,
+    parseFloat(document.getElementById("count").value),
+    parseFloat(document.getElementById("start").value),
+    document.getElementById("ext").value
+  );
+  var out = document.getElementById("out");
+  if (r.error) { out.textContent = "エラー：" + r.error; return; }
+  var text = r.names.length + "個作りました：\n" + r.names.join("\n");
+  if (r.warning) text += "\n警告：" + r.warning;
+  out.textContent = text;
+}
+document.getElementById("calc").addEventListener("click", show);
+document.getElementById("example").addEventListener("click", function () {
+  document.getElementById("prefix").value = "joke";
+  document.getElementById("date").value = "20270102";
+  document.getElementById("keyword").value = "cafe portrait";
+  document.getElementById("count").value = 5;
+  document.getElementById("start").value = 1;
+  document.getElementById("ext").value = "png";
+  show();
+});
+document.getElementById("copy").addEventListener("click", function () {
+  var t = document.getElementById("out").textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(t);
+});
+</script>
+</body>
+</html>
